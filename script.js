@@ -493,6 +493,49 @@ const planTranslations = {
   }
 };
 
+const sectionTranslations = {
+  ar: {
+    tools: ["استوديو الصور بالذكاء الاصطناعي", "صانع الشعارات", "محرر التصاميم", "مكتبة التصاميم"],
+    gallery: ["فن إبداعي", "هوية العلامة التجارية", "تصميم رقمي"]
+  },
+  en: {
+    tools: ["AI Image Studio", "Logo Maker", "Design Editor", "Design Library"],
+    gallery: ["Creative Art", "Brand Identity", "Digital Design"]
+  },
+  fr: {
+    tools: ["Studio d’images IA", "Créateur de logos", "Éditeur de designs", "Bibliothèque de designs"],
+    gallery: ["Art créatif", "Identité de marque", "Design numérique"]
+  },
+  es: {
+    tools: ["Estudio de imágenes IA", "Creador de logotipos", "Editor de diseños", "Biblioteca de diseños"],
+    gallery: ["Arte creativo", "Identidad de marca", "Diseño digital"]
+  },
+  de: {
+    tools: ["KI-Bildstudio", "Logo-Ersteller", "Design-Editor", "Designbibliothek"],
+    gallery: ["Kreative Kunst", "Markenidentität", "Digitales Design"]
+  },
+  it: {
+    tools: ["Studio immagini IA", "Creatore di loghi", "Editor di design", "Libreria di design"],
+    gallery: ["Arte creativa", "Identità del marchio", "Design digitale"]
+  },
+  ja: {
+    tools: ["AI画像スタジオ", "ロゴメーカー", "デザインエディター", "デザインライブラリ"],
+    gallery: ["クリエイティブアート", "ブランドアイデンティティ", "デジタルデザイン"]
+  },
+  pt: {
+    tools: ["Estúdio de imagens IA", "Criador de logotipos", "Editor de designs", "Biblioteca de designs"],
+    gallery: ["Arte criativa", "Identidade da marca", "Design digital"]
+  },
+  zh: {
+    tools: ["AI图像工作室", "Logo制作工具", "设计编辑器", "设计作品库"],
+    gallery: ["创意艺术", "品牌形象", "数字设计"]
+  },
+  tr: {
+    tools: ["Yapay Zeka Görsel Stüdyosu", "Logo Oluşturucu", "Tasarım Düzenleyici", "Tasarım Kütüphanesi"],
+    gallery: ["Yaratıcı Sanat", "Marka Kimliği", "Dijital Tasarım"]
+  }
+};
+
 // ===============================
 // 3. Language application
 // ===============================
