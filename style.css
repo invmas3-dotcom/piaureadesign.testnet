@@ -1,5 +1,4 @@
 
-
 :root {
   --bg: #100b1d;
   --panel: #1b1430;
@@ -461,4 +460,36 @@ footer p, footer small { color: var(--muted); }
   .feature-grid, .gallery-grid { grid-template-columns: 1fr; }
   .gallery-item { height: 190px; }
   .studio-panel { padding: 18px; }
+}
+
+.legal-section {
+  background: #100b1d;
+}
+
+.legal-content {
+  max-width: 850px;
+  margin: auto;
+  padding: 30px;
+  background: #1b1430;
+  border: 1px solid #493768;
+  border-radius: 16px;
+}
+
+.legal-content h3 {
+  color: #d5b15c;
+  margin: 25px 0 8px;
+}
+
+.legal-content h3:first-child {
+  margin-top: 0;
+}
+
+.legal-content p {
+  color: #b8adc9;
+  line-height: 2;
+  margin-bottom: 15px;
+}
+
+.legal-section {
+  scroll-margin-top: 90px;
 }
