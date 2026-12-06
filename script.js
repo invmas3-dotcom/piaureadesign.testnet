@@ -1,133 +1,602 @@
 
-const menuToggle = document.getElementById("menuToggle");
-const navigation = document.getElementById("navigation");
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => document.querySelectorAll(selector);
 
-menuToggle.addEventListener("click", () => {
-  navigation.classList.toggle("open");
-});
+// ===============================
+// 1. Language dictionaries
+// ===============================
 
-document.querySelectorAll("#navigation a").forEach(link => {
-  link.addEventListener("click", () => {
-    navigation.classList.remove("open");
-  });
-});
-
-// Login interface
-const loginModal = document.getElementById("loginModal");
-
-document.getElementById("loginBtn").addEventListener("click", () => {
-  loginModal.classList.add("show");
-});
-
-document.getElementById("closeModal").addEventListener("click", () => {
-  loginModal.classList.remove("show");
-});
-
-loginModal.addEventListener("click", event => {
-  if (event.target === loginModal) {
-    loginModal.classList.remove("show");
-  }
-});
-
-// Image preview
-const imageUpload = document.getElementById("imageUpload");
-const imagePreview = document.getElementById("imagePreview");
-
-let currentImageUrl = null;
-
-imageUpload.addEventListener("change", event => {
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  if (file.size > 5 * 1024 * 1024) {
-    alert("حجم الصورة يجب ألا يتجاوز 5MB");
-    imageUpload.value = "";
-    return;
-  }
-
-  if (currentImageUrl) {
-    URL.revokeObjectURL(currentImageUrl);
-  }
-
-  currentImageUrl = URL.createObjectURL(file);
-
-  imagePreview.innerHTML = "";
-
-  const img = document.createElement("img");
-  img.src = currentImageUrl;
-  img.alt = "Image preview";
-
-  imagePreview.appendChild(img);
-});
-
-// AI generation placeholder
-document.getElementById("generateBtn").addEventListener("click", () => {
-  const prompt = document.getElementById("designPrompt").value.trim();
-  const message = document.getElementById("studioMessage");
-
-  if (!prompt) {
-    message.textContent = "يرجى كتابة وصف التصميم أولاً.";
-    return;
-  }
-
-  message.textContent =
-    "استقبلنا وصفك. سيتم تفعيل التوليد الحقيقي بعد ربط خدمة الذكاء الاصطناعي.";
-});
-
-// Subscription buttons
-document.querySelectorAll(".plan-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    const plan = button.dataset.plan;
-
-    if (plan === "FREE") {
-      alert("الخطة المجانية متاحة. سيتم تفعيل الحسابات بعد إعداد نظام التسجيل.");
-    } else {
-      alert("سيتم تفعيل هذه الخطة بعد ربط الاشتراكات ونظام الدفع عبر Pi Network.");
-    }
-  });
-});
-
-// Language translations
 const translations = {
   ar: {
-    home: "الرئيسية",
-    studio: "استوديو التصميم",
-    gallery: "معرض التصاميم",
-    plans: "الاشتراكات"
+    home:"الرئيسية", studio:"استوديو التصميم", gallery:"معرض التصاميم", plans:"الاشتراكات",
+    login:"تسجيل الدخول",
+    heroEyebrow:"✦ منصة التصميم الإبداعي بالذكاء الاصطناعي",
+    heroTitle:"حوّل أفكارك إلى<br><span>إبداعات استثنائية</span>",
+    heroDesc:"اكتشف عالم التصميم الذكي. أنشئ الصور والشعارات والتصاميم الاحترافية واجعل أفكارك واقعاً.",
+    start:"ابدأ التصميم الآن ✦", explore:"اكتشف التصاميم",
+    featuresEyebrow:"أدواتنا الإبداعية", featuresTitle:"كل أدوات الإبداع في مكان واحد",
+    featuresDesc:"منصة واحدة لإطلاق العنان لخيالك.",
+    f1:"إنشاء الصور والأعمال الفنية باستخدام الذكاء الاصطناعي.",
+    f2:"ابتكار شعارات وهويات بصرية احترافية.",
+    f3:"تعديل الصور والتصاميم وتخصيصها.",
+    f4:"حفظ أعمالك وتنظيم مكتبتك الإبداعية.",
+    studioEyebrow:"مساحتك الإبداعية", studioTitle:"استوديو التصميم",
+    studioDesc:"ابدأ بكتابة فكرتك أو ارفع صورة للعمل عليها.",
+    promptLabel:"صف التصميم الذي تريد إنشاءه",
+    promptPlaceholder:"مثلاً: تصميم إعلان احترافي بألوان بنفسجية وذهبية...",
+    upload:"ارفع صورة من جهازك", formats:"PNG أو JPG أو WEBP",
+    generate:"✦ إنشاء التصميم بالذكاء الاصطناعي",
+    studioNotice:"سيتم تفعيل التوليد بعد ربط محرك الذكاء الاصطناعي.",
+    galleryEyebrow:"إلهام إبداعي", galleryTitle:"معرض الإبداع",
+    galleryDesc:"مساحة لاكتشاف الأفكار والأعمال الفنية.",
+    plansEyebrow:"خطط العضوية", plansTitle:"اختر خطتك الإبداعية",
+    plansDesc:"ابدأ مجاناً وانتقل إلى أدوات أكثر تقدماً.",
+    free:"مجاني", soon:"قريباً",
+    account:"حساب شخصي", basic:"أدوات أساسية", library:"مكتبة التصاميم", limited:"استخدام محدود",
+    advanced:"أدوات تصميم متقدمة", moreImages:"توليد صور أكثر",
+    templates:"قوالب احترافية", quality:"جودة تحميل عالية",
+    allPro:"جميع مزايا PRO", higher:"حدود استخدام أعلى",
+    advancedTools:"أدوات متقدمة", storage:"مساحة تخزين أكبر",
+    freePlan:"الخطة المجانية", details:"تفاصيل الاشتراك",
+    paymentNotice:"سيتم تفعيل الاشتراكات والمدفوعات عبر Pi Network بعد دمج نظام الدفع والتحقق الآمن.",
+    privacy:"سياسة الخصوصية", privacyDesc:"نحترم خصوصيتك ونعمل على حماية بياناتك.",
+    terms:"شروط الاستخدام", termsDesc:"يرجى قراءة الشروط قبل استخدام المنصة.",
+    p1h:"1. المعلومات التي نجمعها", p1:"قد نجمع بيانات الحساب ومعلومات الاستخدام والتصاميم التي تختار رفعها أو حفظها داخل المنصة.",
+    p2h:"2. استخدام المعلومات", p2:"نستخدم المعلومات لتشغيل الخدمات وتحسين تجربة المستخدم وإدارة الحسابات والاشتراكات.",
+    p3h:"3. حماية البيانات", p3:"نعمل على تطبيق تدابير أمنية مناسبة لحماية بيانات المستخدمين ومنع الوصول غير المصرح به.",
+    p4h:"4. المدفوعات", p4:"تتم معالجة مدفوعات الاشتراكات عبر نظام Pi Network بعد دمج نظام الدفع والتحقق من العمليات.",
+    p5h:"5. حقوق المستخدم", p5:"يمكن للمستخدم طلب الاطلاع على بياناته أو تصحيحها أو حذفها وفق القوانين المعمول بها.",
+    p6h:"6. التواصل", p6:"للاستفسارات المتعلقة بالخصوصية، يرجى التواصل مع فريق الدعم.",
+    t1h:"1. قبول الشروط", t1:"باستخدام PI Aurea Design فإنك توافق على شروط الاستخدام وسياسة الخصوصية.",
+    t2h:"2. استخدام المنصة", t2:"تلتزم باستخدام أدوات التصميم بطريقة قانونية وعدم نشر محتوى ينتهك حقوق الآخرين.",
+    t3h:"3. حقوق التصاميم", t3:"يتحمل المستخدم مسؤولية التأكد من امتلاكه الحقوق اللازمة للصور والمواد التي يرفعها.",
+    t4h:"4. الاشتراكات", t4:"تتوفر خطة مجانية وخطط مدفوعة. يتم تفعيل الخطط المدفوعة بعد التحقق من الدفع عبر Pi Network.",
+    t5h:"5. الاستخدام الممنوع", t5:"يمنع استخدام المنصة لإنشاء أو نشر محتوى غير قانوني أو ضار أو ينتهك حقوق الملكية الفكرية.",
+    t6h:"6. تحديث الشروط", t6:"قد يتم تحديث هذه الشروط عند تطوير الخدمات، وسيتم نشر النسخة المحدثة على هذه الصفحة.",
+    support:"الدعم والتواصل", welcome:"مرحباً بك",
+    modalDesc:"تسجيل الدخول إلى PI Aurea Design",
+    email:"البريد الإلكتروني", password:"كلمة المرور",
+    authNotice:"سيتم تفعيل الحسابات بعد إعداد نظام المصادقة الآمن.",
+    emptyPrompt:"يرجى كتابة وصف التصميم أولاً.",
+    received:"استقبلنا وصفك. سيتم تفعيل التوليد الحقيقي بعد ربط خدمة الذكاء الاصطناعي.",
+    imageError:"حجم الصورة يجب ألا يتجاوز 5MB",
+    freeAlert:"الخطة المجانية متاحة. سيتم تفعيل الحسابات بعد إعداد نظام التسجيل.",
+    paidAlert:"سيتم تفعيل هذه الخطة بعد ربط الاشتراكات ونظام الدفع عبر Pi Network."
   },
+
   en: {
-    home: "Home",
-    studio: "Design Studio",
-    gallery: "Design Gallery",
-    plans: "Plans"
+    home:"Home", studio:"Design Studio", gallery:"Design Gallery", plans:"Plans",
+    login:"Log in",
+    heroEyebrow:"✦ AI CREATIVE DESIGN PLATFORM",
+    heroTitle:"Turn your ideas into<br><span>extraordinary creations</span>",
+    heroDesc:"Discover intelligent design. Create professional images, logos and designs and bring your ideas to life.",
+    start:"Start designing now ✦", explore:"Explore designs",
+    featuresEyebrow:"OUR CREATIVE TOOLS", featuresTitle:"All your creative tools in one place",
+    featuresDesc:"One platform to unleash your imagination.",
+    f1:"Create images and artwork using artificial intelligence.",
+    f2:"Create professional logos and visual identities.",
+    f3:"Edit and customize images and designs.",
+    f4:"Save your work and organize your creative library.",
+    studioEyebrow:"YOUR CREATIVE SPACE", studioTitle:"Design Studio",
+    studioDesc:"Write your idea or upload an image to work on.",
+    promptLabel:"Describe the design you want to create",
+    promptPlaceholder:"Example: A professional advertisement in purple and gold...",
+    upload:"Upload an image from your device", formats:"PNG, JPG or WEBP",
+    generate:"✦ Generate with AI",
+    studioNotice:"Generation will be enabled after connecting the AI engine.",
+    galleryEyebrow:"CREATIVE INSPIRATION", galleryTitle:"Creative Gallery",
+    galleryDesc:"Discover ideas and artistic creations.",
+    plansEyebrow:"MEMBERSHIP PLANS", plansTitle:"Choose your creative plan",
+    plansDesc:"Start for free and upgrade to more advanced tools.",
+    free:"Free", soon:"Coming soon",
+    account:"Personal account", basic:"Basic tools", library:"Design library", limited:"Limited usage",
+    advanced:"Advanced design tools", moreImages:"More image generation",
+    templates:"Professional templates", quality:"High-quality downloads",
+    allPro:"All PRO features", higher:"Higher usage limits",
+    advancedTools:"Advanced tools", storage:"More storage space",
+    freePlan:"Free plan", details:"Subscription details",
+    paymentNotice:"Subscriptions and Pi Network payments will be enabled after secure payment integration.",
+    privacy:"Privacy Policy", privacyDesc:"We respect your privacy and work to protect your data.",
+    terms:"Terms of Service", termsDesc:"Please read these terms before using the platform.",
+    p1h:"1. Information We Collect", p1:"We may collect account details, usage information and designs you choose to upload or save.",
+    p2h:"2. Use of Information", p2:"We use information to operate services, improve the experience and manage accounts and subscriptions.",
+    p3h:"3. Data Protection", p3:"We work to apply appropriate security measures to protect user data from unauthorized access.",
+    p4h:"4. Payments", p4:"Subscription payments will be processed through Pi Network after payment integration and verification.",
+    p5h:"5. User Rights", p5:"Users may request access, correction or deletion of their data under applicable laws.",
+    p6h:"6. Contact", p6:"For privacy questions, please contact the support team.",
+    t1h:"1. Acceptance", t1:"By using PI Aurea Design, you agree to these terms and the privacy policy.",
+    t2h:"2. Use of the Platform", t2:"You agree to use design tools lawfully and not publish content that violates others' rights.",
+    t3h:"3. Design Rights", t3:"Users are responsible for ensuring they have the necessary rights to uploaded materials.",
+    t4h:"4. Subscriptions", t4:"Free and paid plans are available. Paid plans activate after Pi Network payment verification.",
+    t5h:"5. Prohibited Use", t5:"You may not create or publish unlawful, harmful or infringing content.",
+    t6h:"6. Updates", t6:"These terms may be updated as services develop. Updated versions will appear here.",
+    support:"Support and Contact", welcome:"Welcome",
+    modalDesc:"Log in to PI Aurea Design",
+    email:"Email address", password:"Password",
+    authNotice:"Accounts will be enabled after secure authentication is configured.",
+    emptyPrompt:"Please enter a design description first.",
+    received:"Your description has been received. AI generation will be enabled after connecting the AI service.",
+    imageError:"Image size must not exceed 5MB",
+    freeAlert:"The free plan is available. Accounts will be enabled after registration is configured.",
+    paidAlert:"This plan will be enabled after Pi Network subscriptions and payments are integrated."
   },
+
   fr: {
-    home: "Accueil",
-    studio: "Studio Design",
-    gallery: "Galerie",
-    plans: "Abonnements"
-  },
-  es: {
-    home: "Inicio",
-    studio: "Estudio de diseño",
-    gallery: "Galería",
-    plans: "Suscripciones"
+    home:"Accueil", studio:"Studio de création", gallery:"Galerie", plans:"Abonnements",
+    login:"Connexion",
+    heroEyebrow:"✦ PLATEFORME DE CRÉATION PAR IA",
+    heroTitle:"Transformez vos idées en<br><span>créations exceptionnelles</span>",
+    heroDesc:"Découvrez le design intelligent. Créez des images, logos et designs professionnels.",
+    start:"Commencer à créer ✦", explore:"Découvrir les créations",
+    featuresEyebrow:"NOS OUTILS CRÉATIFS", featuresTitle:"Tous vos outils créatifs au même endroit",
+    featuresDesc:"Une plateforme pour libérer votre imagination.",
+    f1:"Créez des images et des œuvres avec l'intelligence artificielle.",
+    f2:"Créez des logos et identités visuelles professionnels.",
+    f3:"Modifiez et personnalisez vos images et créations.",
+    f4:"Enregistrez vos travaux et organisez votre bibliothèque.",
+    studioEyebrow:"VOTRE ESPACE CRÉATIF", studioTitle:"Studio de création",
+    studioDesc:"Décrivez votre idée ou téléchargez une image.",
+    promptLabel:"Décrivez le design que vous souhaitez créer",
+    promptPlaceholder:"Exemple : publicité professionnelle en violet et or...",
+    upload:"Télécharger une image", formats:"PNG, JPG ou WEBP",
+    generate:"✦ Générer avec l'IA",
+    studioNotice:"La génération sera activée après la connexion du moteur IA.",
+    galleryEyebrow:"INSPIRATION CRÉATIVE", galleryTitle:"Galerie créative",
+    galleryDesc:"Découvrez des idées et des créations artistiques.",
+    plansEyebrow:"FORMULES D'ABONNEMENT", plansTitle:"Choisissez votre formule",
+    plansDesc:"Commencez gratuitement et passez à des outils avancés.",
+    free:"Gratuit", soon:"Bientôt",
+    account:"Compte personnel", basic:"Outils de base", library:"Bibliothèque", limited:"Utilisation limitée",
+    advanced:"Outils de création avancés", moreImages:"Plus de génération d'images",
+    templates:"Modèles professionnels", quality:"Téléchargements haute qualité",
+    allPro:"Toutes les fonctions PRO", higher:"Limites d'utilisation supérieures",
+    advancedTools:"Outils avancés", storage:"Plus d'espace de stockage",
+    freePlan:"Formule gratuite", details:"Détails de l'abonnement",
+    paymentNotice:"Les abonnements et paiements Pi Network seront activés après intégration sécurisée.",
+    privacy:"Politique de confidentialité", privacyDesc:"Nous respectons votre vie privée et protégeons vos données.",
+    terms:"Conditions d'utilisation", termsDesc:"Veuillez lire ces conditions avant d'utiliser la plateforme.",
+    p1h:"1. Informations collectées", p1:"Nous pouvons collecter les données du compte, l'utilisation et les créations téléchargées ou enregistrées.",
+    p2h:"2. Utilisation des informations", p2:"Nous utilisons ces informations pour fournir les services et gérer les comptes et abonnements.",
+    p3h:"3. Protection des données", p3:"Nous appliquons des mesures de sécurité appropriées contre les accès non autorisés.",
+    p4h:"4. Paiements", p4:"Les paiements seront traités via Pi Network après intégration et vérification.",
+    p5h:"5. Droits des utilisateurs", p5:"Vous pouvez demander l'accès, la correction ou la suppression de vos données selon la loi.",
+    p6h:"6. Contact", p6:"Pour toute question relative à la confidentialité, contactez l'assistance.",
+    t1h:"1. Acceptation", t1:"En utilisant PI Aurea Design, vous acceptez ces conditions et la politique de confidentialité.",
+    t2h:"2. Utilisation de la plateforme", t2:"Utilisez les outils légalement et ne publiez pas de contenu portant atteinte aux droits d'autrui.",
+    t3h:"3. Droits sur les créations", t3:"L'utilisateur doit disposer des droits nécessaires sur les éléments téléchargés.",
+    t4h:"4. Abonnements", t4:"Des formules gratuites et payantes sont proposées. Les formules payantes nécessitent une vérification Pi Network.",
+    t5h:"5. Utilisation interdite", t5:"La création de contenu illégal, nuisible ou portant atteinte aux droits est interdite.",
+    t6h:"6. Mise à jour", t6:"Ces conditions peuvent être mises à jour et la nouvelle version sera publiée ici.",
+    support:"Assistance et contact", welcome:"Bienvenue",
+    modalDesc:"Connexion à PI Aurea Design",
+    email:"Adresse e-mail", password:"Mot de passe",
+    authNotice:"Les comptes seront activés après la configuration de l'authentification sécurisée.",
+    emptyPrompt:"Veuillez d'abord décrire votre création.",
+    received:"Description reçue. La génération sera activée après connexion du service IA.",
+    imageError:"La taille de l'image ne doit pas dépasser 5 Mo",
+    freeAlert:"La formule gratuite sera activée après la configuration des inscriptions.",
+    paidAlert:"Cette formule sera activée après l'intégration des paiements Pi Network."
   }
 };
 
-document.getElementById("language").addEventListener("change", event => {
-  const lang = event.target.value;
-  const dictionary = translations[lang];
+// ===============================
+// 2. Additional language support
+// ===============================
+
+const extraLanguages = {
+  es: {
+    home:"Inicio",studio:"Estudio de diseño",gallery:"Galería",plans:"Planes",
+    login:"Iniciar sesión",heroTitle:"Convierte tus ideas en<br><span>creaciones extraordinarias</span>",
+    heroDesc:"Descubre el diseño inteligente. Crea imágenes, logotipos y diseños profesionales.",
+    start:"Empieza a diseñar ✦",explore:"Descubrir diseños",
+    featuresTitle:"Todas tus herramientas creativas en un solo lugar",
+    featuresDesc:"Una plataforma para liberar tu imaginación.",
+    studioTitle:"Estudio de diseño",studioDesc:"Escribe tu idea o sube una imagen.",
+    promptLabel:"Describe el diseño que quieres crear",
+    promptPlaceholder:"Ejemplo: anuncio profesional en tonos morados y dorados...",
+    upload:"Subir una imagen",formats:"PNG, JPG o WEBP",generate:"✦ Generar con IA",
+    galleryTitle:"Galería creativa",galleryDesc:"Descubre ideas y obras artísticas.",
+    plansTitle:"Elige tu plan creativo",free:"Gratis",soon:"Próximamente",
+    privacy:"Política de privacidad",terms:"Términos de servicio",
+    support:"Soporte y contacto",welcome:"Bienvenido",
+    emptyPrompt:"Escribe primero una descripción del diseño.",
+    imageError:"La imagen no debe superar los 5 MB",
+    received:"Hemos recibido tu descripción. La generación se activará al conectar la IA."
+  },
+  de: {
+    home:"Startseite",studio:"Designstudio",gallery:"Galerie",plans:"Tarife",
+    login:"Anmelden",heroTitle:"Verwandle deine Ideen in<br><span>außergewöhnliche Kreationen</span>",
+    heroDesc:"Entdecke intelligentes Design. Erstelle professionelle Bilder, Logos und Designs.",
+    start:"Jetzt gestalten ✦",explore:"Designs entdecken",
+    featuresTitle:"Alle Kreativwerkzeuge an einem Ort",
+    featuresDesc:"Eine Plattform für deine Kreativität.",
+    studioTitle:"Designstudio",studioDesc:"Beschreibe deine Idee oder lade ein Bild hoch.",
+    promptLabel:"Beschreibe dein gewünschtes Design",
+    promptPlaceholder:"Beispiel: professionelle Anzeige in Lila und Gold...",
+    upload:"Bild hochladen",formats:"PNG, JPG oder WEBP",generate:"✦ Mit KI erstellen",
+    galleryTitle:"Kreativgalerie",galleryDesc:"Entdecke Ideen und Kunstwerke.",
+    plansTitle:"Wähle deinen Kreativtarif",free:"Kostenlos",soon:"Demnächst",
+    privacy:"Datenschutz",terms:"Nutzungsbedingungen",
+    support:"Support und Kontakt",welcome:"Willkommen",
+    emptyPrompt:"Bitte beschreibe zuerst dein Design.",
+    imageError:"Das Bild darf höchstens 5 MB groß sein",
+    received:"Beschreibung erhalten. Die KI-Erstellung wird nach der Verbindung aktiviert."
+  },
+  it: {
+    home:"Home",studio:"Studio di design",gallery:"Galleria",plans:"Piani",
+    login:"Accedi",heroTitle:"Trasforma le tue idee in<br><span>creazioni straordinarie</span>",
+    heroDesc:"Scopri il design intelligente. Crea immagini, loghi e progetti professionali.",
+    start:"Inizia a creare ✦",explore:"Scopri i design",
+    featuresTitle:"Tutti gli strumenti creativi in un unico posto",
+    featuresDesc:"Una piattaforma per liberare la tua immaginazione.",
+    studioTitle:"Studio di design",studioDesc:"Scrivi la tua idea o carica un'immagine.",
+    promptLabel:"Descrivi il design che vuoi creare",
+    promptPlaceholder:"Esempio: pubblicità professionale viola e oro...",
+    upload:"Carica un'immagine",formats:"PNG, JPG o WEBP",generate:"✦ Genera con IA",
+    galleryTitle:"Galleria creativa",galleryDesc:"Scopri idee e opere artistiche.",
+    plansTitle:"Scegli il tuo piano creativo",free:"Gratis",soon:"Prossimamente",
+    privacy:"Informativa sulla privacy",terms:"Termini di servizio",
+    support:"Supporto e contatti",welcome:"Benvenuto",
+    emptyPrompt:"Descrivi prima il design.",
+    imageError:"L'immagine non deve superare 5 MB",
+    received:"Descrizione ricevuta. La generazione sarà attivata dopo il collegamento dell'IA."
+  },
+  ja: {
+    home:"ホーム",studio:"デザインスタジオ",gallery:"ギャラリー",plans:"プラン",
+    login:"ログイン",heroTitle:"アイデアを<br><span>素晴らしい作品に</span>",
+    heroDesc:"AIデザインの世界へ。プロ品質の画像、ロゴ、デザインを作成しましょう。",
+    start:"デザインを始める ✦",explore:"作品を見る",
+    featuresTitle:"すべてのクリエイティブツールを一か所に",
+    featuresDesc:"想像力を解き放つプラットフォーム。",
+    studioTitle:"デザインスタジオ",studioDesc:"アイデアを入力するか画像をアップロードしてください。",
+    promptLabel:"作成したいデザインを説明してください",
+    promptPlaceholder:"例：紫と金色を使ったプロ仕様の広告...",
+    upload:"画像をアップロード",formats:"PNG、JPG、WEBP",generate:"✦ AIで作成",
+    galleryTitle:"クリエイティブギャラリー",galleryDesc:"アイデアやアート作品を発見しましょう。",
+    plansTitle:"プランを選択",free:"無料",soon:"近日公開",
+    privacy:"プライバシーポリシー",terms:"利用規約",
+    support:"サポートとお問い合わせ",welcome:"ようこそ",
+    emptyPrompt:"最初にデザインの説明を入力してください。",
+    imageError:"画像サイズは5MB以下にしてください",
+    received:"説明を受け付けました。AI接続後に生成機能が有効になります。"
+  },
+  pt: {
+    home:"Início",studio:"Estúdio de design",gallery:"Galeria",plans:"Planos",
+    login:"Entrar",heroTitle:"Transforme suas ideias em<br><span>criações extraordinárias</span>",
+    heroDesc:"Descubra o design inteligente. Crie imagens, logotipos e designs profissionais.",
+    start:"Começar a criar ✦",explore:"Explorar designs",
+    featuresTitle:"Todas as ferramentas criativas em um só lugar",
+    featuresDesc:"Uma plataforma para liberar sua imaginação.",
+    studioTitle:"Estúdio de design",studioDesc:"Escreva sua ideia ou envie uma imagem.",
+    promptLabel:"Descreva o design que deseja criar",
+    promptPlaceholder:"Exemplo: anúncio profissional em roxo e dourado...",
+    upload:"Enviar uma imagem",formats:"PNG, JPG ou WEBP",generate:"✦ Gerar com IA",
+    galleryTitle:"Galeria criativa",galleryDesc:"Descubra ideias e obras artísticas.",
+    plansTitle:"Escolha seu plano criativo",free:"Grátis",soon:"Em breve",
+    privacy:"Política de privacidade",terms:"Termos de serviço",
+    support:"Suporte e contato",welcome:"Bem-vindo",
+    emptyPrompt:"Descreva o design primeiro.",
+    imageError:"A imagem não pode exceder 5 MB",
+    received:"Descrição recebida. A geração será ativada após conectar a IA."
+  },
+  zh: {
+    home:"首页",studio:"设计工作室",gallery:"作品画廊",plans:"订阅计划",
+    login:"登录",heroTitle:"将您的想法变成<br><span>非凡的创意作品</span>",
+    heroDesc:"探索智能设计。创建专业图片、标志和设计作品。",
+    start:"立即开始设计 ✦",explore:"探索作品",
+    featuresTitle:"所有创意工具尽在一处",
+    featuresDesc:"释放想象力的一站式平台。",
+    studioTitle:"设计工作室",studioDesc:"输入您的想法或上传图片。",
+    promptLabel:"描述您想创建的设计",
+    promptPlaceholder:"例如：紫色和金色的专业广告设计...",
+    upload:"从设备上传图片",formats:"PNG、JPG 或 WEBP",generate:"✦ 使用 AI 生成",
+    galleryTitle:"创意画廊",galleryDesc:"探索创意和艺术作品。",
+    plansTitle:"选择您的创意计划",free:"免费",soon:"即将推出",
+    privacy:"隐私政策",terms:"服务条款",
+    support:"支持与联系",welcome:"欢迎",
+    emptyPrompt:"请先输入设计描述。",
+    imageError:"图片大小不能超过 5MB",
+    received:"已收到您的描述。连接 AI 服务后将启用生成。"
+  },
+  tr: {
+    home:"Ana Sayfa",studio:"Tasarım Stüdyosu",gallery:"Galeri",plans:"Planlar",
+    login:"Giriş yap",
+    heroTitle:"Fikirlerini<br><span>olağanüstü tasarımlara dönüştür</span>",
+    heroDesc:"Akıllı tasarımı keşfet. Profesyonel görseller, logolar ve tasarımlar oluştur.",
+    start:"Tasarıma başla ✦",explore:"Tasarımları keşfet",
+    featuresTitle:"Tüm yaratıcı araçlar tek yerde",
+    featuresDesc:"Hayal gücünü özgür bırak.",
+    studioTitle:"Tasarım Stüdyosu",studioDesc:"Fikrini yaz veya üzerinde çalışmak için görsel yükle.",
+    promptLabel:"Oluşturmak istediğin tasarımı açıkla",
+    promptPlaceholder:"Örnek: mor ve altın renklerde profesyonel reklam...",
+    upload:"Cihazından görsel yükle",formats:"PNG, JPG veya WEBP",generate:"✦ Yapay zekâ ile oluştur",
+    galleryTitle:"Yaratıcı Galeri",galleryDesc:"Fikirleri ve sanat eserlerini keşfet.",
+    plansTitle:"Yaratıcı planını seç",free:"Ücretsiz",soon:"Yakında",
+    privacy:"Gizlilik Politikası",terms:"Kullanım Koşulları",
+    support:"Destek ve İletişim",welcome:"Hoş geldin",
+    emptyPrompt:"Lütfen önce tasarım açıklaması yaz.",
+    imageError:"Görsel boyutu 5 MB'ı aşmamalıdır",
+    received:"Açıklaman alındı. Yapay zekâ bağlantısından sonra oluşturma etkinleşecek."
+  }
+};
+
+// ===============================
+// 3. Language application
+// ===============================
+
+const languageSelect = $("#language");
+
+function applyLanguage(lang) {
+  const dictionary = {
+    ...(translations.en),
+    ...(translations[lang] || {}),
+    ...(extraLanguages[lang] || {})
+  };
+
+  const setText = (selector, key) => {
+    const element = $(selector);
+    if (element && dictionary[key]) element.textContent = dictionary[key];
+  };
+
+  const setHTML = (selector, key) => {
+    const element = $(selector);
+    if (element && dictionary[key]) element.innerHTML = dictionary[key];
+  };
 
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    const key = element.dataset.i18n;
-    if (dictionary[key]) {
-      element.textContent = dictionary[key];
+  if (languageSelect) languageSelect.value = lang;
+
+  // Navigation
+  ["home", "studio", "gallery", "plans"].forEach((key, i) => {
+    const link = $$("#navigation a")[i];
+    if (link) link.textContent = dictionary[key] || translations.en[key];
+  });
+
+  setText("#loginBtn", "login");
+
+  // Hero
+  setText(".hero .eyebrow", "heroEyebrow");
+  setHTML(".hero h1", "heroTitle");
+  setText(".hero-content > p", "heroDesc");
+  setText(".hero-buttons .primary-btn", "start");
+  setText(".hero-buttons .secondary-btn", "explore");
+
+  // Features
+  setText(".features .eyebrow", "featuresEyebrow");
+  setText(".features h2", "featuresTitle");
+  setText(".features .section-heading p", "featuresDesc");
+
+  const featureDescriptions = ["f1", "f2", "f3", "f4"];
+  $$(".feature-card p").forEach((el, i) => {
+    if (dictionary[featureDescriptions[i]]) {
+      el.textContent = dictionary[featureDescriptions[i]];
+    }
+  });
+
+  // Studio
+  setText(".studio .eyebrow", "studioEyebrow");
+  setText(".studio h2", "studioTitle");
+  setText(".studio .section-heading p", "studioDesc");
+  setText('label[for="designPrompt"]', "promptLabel");
+
+  const prompt = $("#designPrompt");
+  if (prompt) prompt.placeholder = dictionary.promptPlaceholder || "";
+
+  setText(".upload-label strong", "upload");
+  setText(".upload-label small", "formats");
+  setText("#generateBtn", "generate");
+  setText("#studioMessage", "studioNotice");
+
+  // Gallery
+  setText(".gallery .eyebrow", "galleryEyebrow");
+  setText(".gallery h2", "galleryTitle");
+  setText(".gallery .section-heading p", "galleryDesc");
+
+  // Plans
+  setText(".plans .eyebrow", "plansEyebrow");
+  setText(".plans h2", "plansTitle");
+  setText(".plans .section-heading p", "plansDesc");
+
+  // Legal sections
+  setText("#privacy h2", "privacy");
+  setText("#privacy .section-heading p", "privacyDesc");
+  setText("#terms h2", "terms");
+  setText("#terms .section-heading p", "termsDesc");
+
+  ["p1h","p1","p2h","p2","p3h","p3","p4h","p4","p5h","p5","p6h","p6",
+   "t1h","t1","t2h","t2","t3h","t3","t4h","t4","t5h","t5","t6h","t6"]
+    .forEach((key, index) => {
+      const section = index < 12 ? "#privacy" : "#terms";
+      const localIndex = index < 12 ? index : index - 12;
+      const elements = $$(section + " .legal-content " + (localIndex % 2 === 0 ? "h3" : "p"));
+      const target = elements[Math.floor(localIndex / 2)];
+      if (target && dictionary[key]) target.textContent = dictionary[key];
+    });
+
+  // Footer
+  const footerLinks = $$(".footer-links a");
+  if (footerLinks[0]) footerLinks[0].textContent = dictionary.privacy;
+  if (footerLinks[1]) footerLinks[1].textContent = dictionary.terms;
+  if (footerLinks[2]) footerLinks[2].textContent = dictionary.support;
+
+  // Login modal
+  setText("#loginModal h2", "welcome");
+  setText("#loginModal p", "modalDesc");
+
+  const emailInput = $('#loginModal input[type="email"]');
+  const passwordInput = $('#loginModal input[type="password"]');
+  if (emailInput) emailInput.placeholder = dictionary.email || "Email";
+  if (passwordInput) passwordInput.placeholder = dictionary.password || "Password";
+
+  const modalButton = $("#loginModal .primary-btn");
+  if (modalButton) modalButton.textContent = dictionary.login;
+
+  setText("#loginModal small", "authNotice");
+
+  localStorage.setItem("piaurea_language", lang);
+}
+
+// ===============================
+// 4. Mobile navigation
+// ===============================
+
+const menuToggle = $("#menuToggle");
+const navigation = $("#navigation");
+
+if (menuToggle && navigation) {
+  menuToggle.addEventListener("click", () => {
+    navigation.classList.toggle("open");
+  });
+
+  $$("#navigation a").forEach(link => {
+    link.addEventListener("click", () => {
+      navigation.classList.remove("open");
+    });
+  });
+}
+
+// ===============================
+// 5. Login modal
+// ===============================
+
+const loginModal = $("#loginModal");
+const loginBtn = $("#loginBtn");
+const closeModal = $("#closeModal");
+
+if (loginBtn && loginModal) {
+  loginBtn.addEventListener("click", () => {
+    loginModal.classList.add("show");
+  });
+}
+
+if (closeModal && loginModal) {
+  closeModal.addEventListener("click", () => {
+    loginModal.classList.remove("show");
+  });
+}
+
+if (loginModal) {
+  loginModal.addEventListener("click", event => {
+    if (event.target === loginModal) {
+      loginModal.classList.remove("show");
+    }
+  });
+}
+
+// ===============================
+// 6. Image preview
+// ===============================
+
+const imageUpload = $("#imageUpload");
+const imagePreview = $("#imagePreview");
+let currentImageUrl = null;
+
+if (imageUpload && imagePreview) {
+  imageUpload.addEventListener("change", event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const lang = languageSelect?.value || "ar";
+    const dictionary = {
+      ...(translations.en),
+      ...(translations[lang] || {}),
+      ...(extraLanguages[lang] || {})
+    };
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert(dictionary.imageError || "Image must not exceed 5MB");
+      imageUpload.value = "";
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select a valid image file.");
+      imageUpload.value = "";
+      return;
+    }
+
+    if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+
+    currentImageUrl = URL.createObjectURL(file);
+    imagePreview.innerHTML = "";
+
+    const img = document.createElement("img");
+    img.src = currentImageUrl;
+    img.alt = "Image preview";
+
+    imagePreview.appendChild(img);
+  });
+}
+
+// ===============================
+// 7. AI generation placeholder
+// ===============================
+
+const generateBtn = $("#generateBtn");
+
+if (generateBtn) {
+  generateBtn.addEventListener("click", () => {
+    const prompt = $("#designPrompt")?.value.trim();
+    const message = $("#studioMessage");
+    if (!message) return;
+
+    const lang = languageSelect?.value || "ar";
+    const dictionary = {
+      ...(translations.en),
+      ...(translations[lang] || {}),
+      ...(extraLanguages[lang] || {})
+    };
+
+    if (!prompt) {
+      message.textContent = dictionary.emptyPrompt || "Please enter a description.";
+      return;
+    }
+
+    message.textContent = dictionary.received ||
+      "Your description has been received. AI generation is not connected yet.";
+  });
+}
+
+// ===============================
+// 8. Subscription buttons
+// ===============================
+
+$$(".plan-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    const lang = languageSelect?.value || "ar";
+    const dictionary = {
+      ...(translations.en),
+      ...(translations[lang] || {}),
+      ...(extraLanguages[lang] || {})
+    };
+
+    if (button.dataset.plan === "FREE") {
+      alert(dictionary.freeAlert || "Free plan");
+    } else {
+      alert(dictionary.paidAlert || "Pi Network payments are not connected yet.");
     }
   });
 });
 
+// ===============================
+// 9. Initialize language
+// ===============================
+
+if (languageSelect) {
+  const savedLanguage = localStorage.getItem("piaurea_language");
+  const supportedLanguages = [
+    "ar", "en", "fr", "es", "de", "it", "ja", "pt", "zh", "tr"
+  ];
+
+  const initialLanguage = supportedLanguages.includes(savedLanguage)
+    ? savedLanguage
+    : "ar";
+
+  applyLanguage(initialLanguage);
+
+  languageSelect.addEventListener("change", event => {
+    applyLanguage(event.target.value);
+  });
+}
