@@ -1,1 +1,221 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#160F29">
+  <meta name="description" content="PI Aurea Design - AI-powered creative design platform.">
+  <title>PI Aurea Design | Creative Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <a href="#" class="brand">
+    <span class="brand-icon">π</span>
+    <span>PI AUREA <b>DESIGN</b></span>
+  </a>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <nav id="navigation">
+    <a href="#home" data-i18n="home">الرئيسية</a>
+    <a href="#studio" data-i18n="studio">استوديو التصميم</a>
+    <a href="#gallery" data-i18n="gallery">معرض التصاميم</a>
+    <a href="#plans" data-i18n="plans">الاشتراكات</a>
+  </nav>
+
+  <div class="nav-actions">
+    <select id="language" aria-label="Language">
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+    </select>
+    <button class="login-btn" id="loginBtn">تسجيل الدخول</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <span class="eyebrow">✦ AI CREATIVE DESIGN PLATFORM</span>
+      <h1>حوّل أفكارك إلى<br><span>إبداعات استثنائية</span></h1>
+      <p>
+        اكتشف عالم التصميم الذكي. أنشئ الصور والشعارات
+        والتصاميم الاحترافية واجعل أفكارك واقعاً.
+      </p>
+      <div class="hero-buttons">
+        <a href="#studio" class="primary-btn">ابدأ التصميم الآن ✦</a>
+        <a href="#gallery" class="secondary-btn">اكتشف التصاميم</a>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="art-circle">π</div>
+      <div class="art-label">CREATE. DESIGN. INSPIRE.</div>
+    </div>
+  </section>
+
+  <section class="features section">
+    <div class="section-heading">
+      <span class="eyebrow">OUR CREATIVE TOOLS</span>
+      <h2>كل أدوات الإبداع في مكان واحد</h2>
+      <p>منصة واحدة لإطلاق العنان لخيالك.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card">
+        <span class="feature-icon">✦</span>
+        <h3>AI Image Studio</h3>
+        <p>إنشاء الصور والأعمال الفنية باستخدام الذكاء الاصطناعي.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">◈</span>
+        <h3>Logo Maker</h3>
+        <p>ابتكار شعارات وهويات بصرية احترافية.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">▧</span>
+        <h3>Design Editor</h3>
+        <p>تعديل الصور والتصاميم وتخصيصها.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon">▤</span>
+        <h3>Design Library</h3>
+        <p>حفظ أعمالك وتنظيم مكتبتك الإبداعية.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="studio section" id="studio">
+    <div class="section-heading">
+      <span class="eyebrow">YOUR CREATIVE SPACE</span>
+      <h2>استوديو التصميم</h2>
+      <p>ابدأ بكتابة فكرتك أو ارفع صورة للعمل عليها.</p>
+    </div>
+
+    <div class="studio-panel">
+      <label for="designPrompt">صف التصميم الذي تريد إنشاءه</label>
+      <textarea id="designPrompt"
+        placeholder="مثلاً: تصميم إعلان احترافي لعلامة تجارية بألوان بنفسجية وذهبية..."></textarea>
+
+      <div class="upload-area">
+        <label for="imageUpload" class="upload-label">
+          <span>＋</span>
+          <strong>ارفع صورة من جهازك</strong>
+          <small>PNG أو JPG أو WEBP</small>
+        </label>
+        <input type="file" id="imageUpload" accept="image/png,image/jpeg,image/webp">
+        <div id="imagePreview"></div>
+      </div>
+
+      <button class="primary-btn generate-btn" id="generateBtn">
+        ✦ إنشاء التصميم بالذكاء الاصطناعي
+      </button>
+      <p class="notice" id="studioMessage">
+        سيتم تفعيل التوليد بعد ربط محرك الذكاء الاصطناعي.
+      </p>
+    </div>
+  </section>
+
+  <section class="gallery section" id="gallery">
+    <div class="section-heading">
+      <span class="eyebrow">CREATIVE INSPIRATION</span>
+      <h2>معرض الإبداع</h2>
+      <p>مساحة لاكتشاف الأفكار والأعمال الفنية.</p>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="gallery-item gallery-one">
+        <span>01</span>
+        <h3>Creative Art</h3>
+      </div>
+      <div class="gallery-item gallery-two">
+        <span>02</span>
+        <h3>Brand Identity</h3>
+      </div>
+      <div class="gallery-item gallery-three">
+        <span>03</span>
+        <h3>Digital Design</h3>
+      </div>
+    </div>
+  </section>
+
+  <section class="plans section" id="plans">
+    <div class="section-heading">
+      <span class="eyebrow">MEMBERSHIP PLANS</span>
+      <h2>اختر خطتك الإبداعية</h2>
+      <p>ابدأ مجاناً وانتقل إلى أدوات أكثر تقدماً.</p>
+    </div>
+
+    <div class="plans-grid">
+      <article class="plan-card">
+        <h3>FREE</h3>
+        <div class="price">مجاني</div>
+        <ul>
+          <li>حساب شخصي</li>
+          <li>أدوات أساسية</li>
+          <li>مكتبة التصاميم</li>
+          <li>استخدام محدود</li>
+        </ul>
+        <button class="secondary-btn plan-btn" data-plan="FREE">الخطة المجانية</button>
+      </article>
+
+      <article class="plan-card featured-plan">
+        <span class="popular">PRO</span>
+        <h3>PRO</h3>
+        <div class="price">قريباً</div>
+        <ul>
+          <li>أدوات تصميم متقدمة</li>
+          <li>توليد صور أكثر</li>
+          <li>قوالب احترافية</li>
+          <li>جودة تحميل عالية</li>
+        </ul>
+        <button class="primary-btn plan-btn" data-plan="PRO">تفاصيل الاشتراك</button>
+      </article>
+
+      <article class="plan-card">
+        <h3>PREMIUM</h3>
+        <div class="price">قريباً</div>
+        <ul>
+          <li>جميع مزايا PRO</li>
+          <li>حدود استخدام أعلى</li>
+          <li>أدوات متقدمة</li>
+          <li>مساحة تخزين أكبر</li>
+        </ul>
+        <button class="secondary-btn plan-btn" data-plan="PREMIUM">تفاصيل الاشتراك</button>
+      </article>
+    </div>
+    <p class="notice">سيتم تفعيل الاشتراكات والمدفوعات عبر Pi Network بعد دمج نظام الدفع والتحقق الآمن.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-brand">PI AUREA DESIGN</div>
+  <p>CREATE. DESIGN. INSPIRE.</p>
+  <div class="footer-links">
+    <a href="#privacy">سياسة الخصوصية</a>
+    <a href="#terms">شروط الاستخدام</a>
+    <a href="mailto:support@example.com">الدعم والتواصل</a>
+  </div>
+  <small>© 2026 PI Aurea Design. All rights reserved.</small>
+</footer>
+
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <button class="close-modal" id="closeModal">×</button>
+    <h2>مرحباً بك</h2>
+    <p>تسجيل الدخول إلى PI Aurea Design</p>
+    <input type="email" placeholder="البريد الإلكتروني" disabled>
+    <input type="password" placeholder="كلمة المرور" disabled>
+    <button class="primary-btn" disabled>تسجيل الدخول</button>
+    <small>سيتم تفعيل الحسابات بعد إعداد نظام المصادقة الآمن.</small>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
