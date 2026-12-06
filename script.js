@@ -395,9 +395,34 @@ function applyLanguage(lang) {
   setText(".gallery .section-heading p", "galleryDesc");
 
   // Plans
-  setText(".plans .eyebrow", "plansEyebrow");
-  setText(".plans h2", "plansTitle");
-  setText(".plans .section-heading p", "plansDesc");
+  // Plans
+setText(".plans .eyebrow", "plansEyebrow");
+setText(".plans h2", "plansTitle");
+setText(".plans .section-heading p", "plansDesc");
+
+const planTitles = ["free", "pro", "premium"];
+const planPrices = ["free", "soon", "soon"];
+const planButtons = ["freePlan", "details", "details"];
+
+$$(".plan-card").forEach((card, index) => {
+  const title = card.querySelector("h3");
+  const price = card.querySelector(".price");
+  const button = card.querySelector(".plan-btn");
+
+  if (title && dictionary[planTitles[index]]) {
+    title.textContent = dictionary[planTitles[index]];
+  }
+
+  if (price && dictionary[planPrices[index]]) {
+    price.textContent = index === 0
+      ? dictionary.free
+      : dictionary.soon;
+  }
+
+  if (button && dictionary[planButtons[index]]) {
+    button.textContent = dictionary[planButtons[index]];
+  }
+});
 
   // Legal sections
   setText("#privacy h2", "privacy");
