@@ -610,8 +610,21 @@ function applyLanguage(lang) {
   setText(".gallery h2", "galleryTitle");
   setText(".gallery .section-heading p", "galleryDesc");
 
-  // Plans
-  // Plans
+  // Tools and Gallery translations
+  const sectionText = sectionTranslations[lang] || sectionTranslations.en;
+
+  $$(".feature-card h3").forEach((item, index) => {
+    if (sectionText.tools[index]) {
+      item.textContent = sectionText.tools[index];
+    }
+  });
+
+  $$(".gallery-card h3").forEach((item, index) => {
+    if (sectionText.gallery[index]) {
+      item.textContent = sectionText.gallery[index];
+    }
+  });
+
 
 // Plans
 setText(".plans .eyebrow", "plansEyebrow");
