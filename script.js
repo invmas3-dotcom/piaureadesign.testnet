@@ -569,33 +569,50 @@ function applyLanguage(lang) {
 
   // Plans
   // Plans
+
+// Plans
 setText(".plans .eyebrow", "plansEyebrow");
 setText(".plans h2", "plansTitle");
 setText(".plans .section-heading p", "plansDesc");
 
-const planTitles = ["free", "pro", "premium"];
-const planPrices = ["free", "soon", "soon"];
-const planButtons = ["freePlan", "details", "details"];
+const planText = planTranslations[lang] || planTranslations.en;
+
+const planItems = [
+  ["account", "basic", "library", "limited"],
+  ["advanced", "moreImages", "templates", "quality"],
+  ["allPro", "higher", "advancedTools", "storage"]
+];
 
 $$(".plan-card").forEach((card, index) => {
-  const title = card.querySelector("h3");
   const price = card.querySelector(".price");
   const button = card.querySelector(".plan-btn");
+  const items = card.querySelectorAll("li");
 
-  if (title && dictionary[planTitles[index]]) {
-    title.textContent = dictionary[planTitles[index]];
-  }
+  items.forEach((item, itemIndex) => {
+    const key = planItems[index]?.[itemIndex];
+    if (key && planText[key]) {
+      item.textContent = planText[key];
+    }
+  });
 
-  if (price && dictionary[planPrices[index]]) {
+  if (price) {
     price.textContent = index === 0
-      ? dictionary.free
-      : dictionary.soon;
+      ? (planTranslations[lang]?.freeButton || planTranslations.en.freeButton)
+      : (translations[lang]?.soon || extraLanguages[lang]?.soon || "Coming soon");
   }
 
-  if (button && dictionary[planButtons[index]]) {
-    button.textContent = dictionary[planButtons[index]];
+  if (button) {
+    button.textContent = index === 0
+      ? planText.freeButton
+      : planText.details;
   }
 });
+
+const paymentNotice = $(".plans > .notice");
+if (paymentNotice) {
+  paymentNotice.textContent = planText.payment;
+}
+
 
   // Legal sections
   setText("#privacy h2", "privacy");
