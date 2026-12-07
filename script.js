@@ -1,6 +1,7 @@
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
+alert("PI Aurea JavaScript is working");
 
 // ===============================
 // 1. Language dictionaries
