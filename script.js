@@ -691,35 +691,7 @@ const legalTranslations = {
     t5h:"5. 禁止的使用方式",
     t5:"禁止使用本平台创建或发布非法、有害或侵犯知识产权的内容。",
     t6h:"6. 条款更新",
-    t6:"随着服务的发展，这些条款可能会更新。更新后的版本将在本页面发布。"
-  },
-  tr: {
-    p1h:"1. Topladığımız bilgiler",
-    p1:"Hesap verilerini, kullanım bilgilerini ve platforma yüklemeyi veya kaydetmeyi seçtiğiniz tasarımları toplayabiliriz.",
-    p2h:"2. Bilgilerin kullanımı",
-    p2:"Bilgileri hizmetleri sunmak, kullanıcı deneyimini geliştirmek ve hesapları ve abonelikleri yönetmek için kullanırız.",
-    p3h:"3. Verilerin korunması",
-    p3:"Kullanıcı verilerini korumak ve yetkisiz erişimi önlemek için uygun güvenlik önlemleri uygularız.",
-    p4h:"4. Ödemeler",
-    p4:"Abonelik ödemeleri, ödeme sistemi entegre edildikten ve işlemler doğrulandıktan sonra Pi Network üzerinden işlenir.",
-    p5h:"5. Kullanıcı hakları",
-    p5:"Kullanıcılar, yürürlükteki yasalara uygun olarak verilerine erişim, düzeltme veya silme talebinde bulunabilir.",
-    p6h:"6. İletişim",
-    p6:"Gizlilikle ilgili sorularınız için lütfen destek ekibiyle iletişime geçin.",
-    t1h:"1. Şartların kabulü",
-    t1:"PI Aurea Design'ı kullanarak bu hizmet şartlarını ve gizlilik politikasını kabul etmiş olursunuz.",
-    t2h:"2. Platformun kullanımı",
-    t2:"Tasarım araçlarını yasalara uygun kullanmayı ve başkalarının haklarını ihlal eden içerikler yayınlamamayı kabul edersiniz.",
-    t3h:"3. Tasarımların hakları",
-    t3:"Yüklediğiniz görseller ve materyaller için gerekli haklara sahip olduğunuzdan emin olmak kullanıcının sorumluluğundadır.",
-    t4h:"4. Abonelikler",
-    t4:"Ücretsiz ve ücretli planlar sunulur. Ücretli planlar, Pi Network üzerinden ödeme doğrulandıktan sonra etkinleştirilir.",
-    t5h:"5. Yasaklanan kullanımlar",
-    t5:"Platformun yasa dışı, zararlı veya fikri mülkiyet haklarını ihlal eden içerikler oluşturmak ya da yayınlamak için kullanılması yasaktır.",
-    t6h:"6. Şartların güncellenmesi",
-    t6:"Hizmetler geliştikçe bu şartlar güncellenebilir. Güncel sürüm bu sayfada yayınlanacaktır."
-  }
-};
+
 
 // ===============================
 // 3. Language application
