@@ -619,7 +619,7 @@ function applyLanguage(lang) {
     }
   });
 
-  $$(".gallery-card h3").forEach((item, index) => {
+  $$(".gallery-item h3").forEach((item, index) => {
     if (sectionText.gallery[index]) {
       item.textContent = sectionText.gallery[index];
     }
