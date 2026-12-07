@@ -733,7 +733,7 @@ function applyLanguage(lang) {
     ...(translations[lang] || {}),
     ...(extraLanguages[lang] || {})
   };
-...(legalTranslations[lang] || {})
+  
   const setText = (selector, key) => {
     const element = $(selector);
     if (element && dictionary[key]) element.textContent = dictionary[key];
