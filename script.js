@@ -906,6 +906,8 @@ function applyLanguage(lang) {
   };
 
   document.documentElement.lang = lang;
+  console.log("PI Aurea Language:", lang);
+console.log("Translation:", dictionary.home);
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
   if (languageSelect) languageSelect.value = lang;
