@@ -831,7 +831,7 @@ const legalTranslations = {
 // ===============================
 
 const languageSelect = $("#language");
-
+console.log("Language test:", typeof applyLanguage, Object.keys(extraLanguages));
 function applyLanguage(lang) {
   const dictionary = {
     ...(translations.en),
