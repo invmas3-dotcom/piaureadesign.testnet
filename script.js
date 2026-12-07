@@ -386,7 +386,7 @@ t6:"サービスの発展に伴い、本規約を更新する場合がありま�
     emptyPrompt:"Descreva o design primeiro.",
     imageError:"A imagem não pode exceder 5 MB",
     
-  },
+
 received:"Recebemos sua descrição. A geração será ativada após a conexão da IA.",
 
 p1h:"1. Informações que coletamos",
@@ -413,6 +413,7 @@ t5h:"5. Usos proibidos",
 t5:"É proibido utilizar a plataforma para criar ou publicar conteúdo ilegal, prejudicial ou que viole direitos de propriedade intelectual.",
 t6h:"6. Atualização dos termos",
 t6:"Estes termos podem ser atualizados conforme os serviços evoluírem. A versão atualizada será publicada nesta página."
+  },
 
   zh: {
     home:"首页",studio:"设计工作室",gallery:"作品画廊",plans:"订阅计划",
