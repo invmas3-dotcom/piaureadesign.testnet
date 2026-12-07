@@ -632,6 +632,9 @@ setText(".plans h2", "plansTitle");
 setText(".plans .section-heading p", "plansDesc");
 
 const planText = planTranslations[lang] || planTranslations.en;
+  console.log("Selected language:", lang);
+console.log("Gallery translations:", sectionText.gallery);
+console.log("Gallery elements:", $$(".gallery-item h3").length);
 
 const planItems = [
   ["account", "basic", "library", "limited"],
