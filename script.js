@@ -639,6 +639,7 @@ function applyLanguage(lang) {
 
   // Privacy policy
   setText("#privacy .eyebrow", t.privacy);
+  setText("#privacy .section-heading h2", t.privacy);
   setText("#privacy .section-heading p", t.privacyDesc);
 
   const privacyHeadings = [
@@ -672,6 +673,7 @@ function applyLanguage(lang) {
 
   // Terms of use
   setText("#terms .eyebrow", t.terms);
+  setText("#terms .section-heading h2", t.terms);
   setText("#terms .section-heading p", t.termsDesc);
 
   const termsHeadings = [
