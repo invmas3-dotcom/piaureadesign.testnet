@@ -621,16 +621,6 @@ function applyLanguage(lang) {
       price.textContent = planPrices[index];
     }
   });
-    // Translate plan prices
-  const planPrices = [t.free, t.soon, t.soon];
-
-  $$(".plan-card").forEach((card, index) => {
-    const price = card.querySelector(".price");
-
-    if (price && planPrices[index]) {
-      price.textContent = planPrices[index];
-    }
-  });
   
   const planFeatures = [
     [t.account, t.basic, t.library, t.limited],
