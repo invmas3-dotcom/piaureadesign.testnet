@@ -107,6 +107,7 @@ const translations = {
 
   fr: {
     home:"Accueil", studio:"Studio de création", gallery:"Galerie", plans:"Abonnements", login:"Connexion",
+    support:"Assistance et contact",
     heroEyebrow:"✦ Plateforme de création avec l’IA", heroTitle:"Transformez vos idées en<br><span>créations extraordinaires</span>",
     heroDesc:"Découvrez le design intelligent. Créez des images, des logos et des designs professionnels.",
     start:"Commencer à créer ✦", explore:"Découvrir les créations", featuresEyebrow:"Nos outils créatifs",
