@@ -60,6 +60,7 @@ const translations = {
 
   en: {
     home:"Home", studio:"Design Studio", gallery:"Gallery", plans:"Plans", login:"Login",
+    support:"Support & Contact",
     heroEyebrow:"✦ AI-Powered Creative Design Platform", heroTitle:"Turn your ideas into<br><span>extraordinary creations</span>",
     heroDesc:"Explore intelligent design. Create professional images, logos and designs, and bring your ideas to life.",
     start:"Start Designing ✦", explore:"Explore Designs", featuresEyebrow:"Our Creative Tools",
