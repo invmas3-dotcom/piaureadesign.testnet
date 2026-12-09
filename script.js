@@ -611,6 +611,8 @@ function applyLanguage(lang) {
   });
 
   setText("#loginBtn", t.login);
+  setText("#supportLink", t.support);
+  
 
   // Hero section
   setText(".hero .eyebrow", t.heroEyebrow);
