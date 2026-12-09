@@ -421,6 +421,7 @@ const translations = {
 
   zh: {
     home:"首页", studio:"设计工作室", gallery:"作品画廊", plans:"订阅计划", login:"登录",
+    support:"支持与联系",
     heroEyebrow:"✦ AI智能创意设计平台", heroTitle:"将您的想法变成<br><span>非凡的创意作品</span>",
     heroDesc:"体验智能设计。创建专业图片、标志和设计作品，让创意成为现实。",
     start:"立即开始设计 ✦", explore:"探索设计作品", featuresEyebrow:"创意工具",
