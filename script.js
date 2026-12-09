@@ -315,6 +315,7 @@ const translations = {
 
   ja: {
     home:"ホーム", studio:"デザインスタジオ", gallery:"ギャラリー", plans:"プラン", login:"ログイン",
+    support:"サポート・お問い合わせ",
     heroEyebrow:"✦ AIクリエイティブデザインプラットフォーム", heroTitle:"あなたのアイデアを<br><span>素晴らしい作品に</span>",
     heroDesc:"スマートなデザインを体験しましょう。プロ品質の画像、ロゴ、デザインを作成できます。",
     start:"デザインを始める ✦", explore:"デザインを見る", featuresEyebrow:"クリエイティブツール",
