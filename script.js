@@ -209,6 +209,7 @@ const translations = {
 
   de: {
     home:"Startseite", studio:"Designstudio", gallery:"Galerie", plans:"Abonnements", login:"Anmelden",
+    support:"Support und Kontakt",
     heroEyebrow:"✦ Kreative Designplattform mit KI", heroTitle:"Verwandle deine Ideen in<br><span>außergewöhnliche Kreationen</span>",
     heroDesc:"Entdecke intelligentes Design. Erstelle professionelle Bilder, Logos und Designs.",
     start:"Jetzt gestalten ✦", explore:"Designs entdecken", featuresEyebrow:"Unsere kreativen Werkzeuge",
