@@ -7,6 +7,7 @@ const $$ = (selector) => document.querySelectorAll(selector);
 const translations = {
   ar: {
     home:"الرئيسية", studio:"استوديو التصميم", gallery:"معرض التصاميم", plans:"الاشتراكات", login:"تسجيل الدخول",
+    support:"الدعم والتواصل",
     heroEyebrow:"✦ منصة التصميم الإبداعي بالذكاء الاصطناعي", heroTitle:"حوّل أفكارك إلى<br><span>إبداعات استثنائية</span>",
     heroDesc:"اكتشف عالم التصميم الذكي. أنشئ الصور والشعارات والتصاميم الاحترافية واجعل أفكارك واقعاً.",
     start:"ابدأ التصميم الآن ✦", explore:"اكتشف التصاميم", featuresEyebrow:"أدواتنا الإبداعية",
