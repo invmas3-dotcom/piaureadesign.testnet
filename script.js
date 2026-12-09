@@ -158,6 +158,7 @@ const translations = {
 
   es: {
     home:"Inicio", studio:"Estudio de diseño", gallery:"Galería", plans:"Planes", login:"Iniciar sesión",
+    support:"Soporte y contacto",
     heroEyebrow:"✦ Plataforma creativa con inteligencia artificial", heroTitle:"Convierte tus ideas en<br><span>creaciones extraordinarias</span>",
     heroDesc:"Descubre el diseño inteligente. Crea imágenes, logotipos y diseños profesionales.",
     start:"Empieza a diseñar ✦", explore:"Descubrir diseños", featuresEyebrow:"Nuestras herramientas creativas",
