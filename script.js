@@ -474,6 +474,7 @@ const translations = {
 
   tr: {
     home:"Ana Sayfa", studio:"Tasarım Stüdyosu", gallery:"Galeri", plans:"Planlar", login:"Giriş Yap",
+    support:"Destek ve İletişim",
     heroEyebrow:"✦ Yapay Zeka Destekli Yaratıcı Tasarım Platformu", heroTitle:"Fikirlerini<br><span>olağanüstü tasarımlara dönüştür</span>",
     heroDesc:"Akıllı tasarımı keşfet. Profesyonel görseller, logolar ve tasarımlar oluştur.",
     start:"Tasarlamaya Başla ✦", explore:"Tasarımları Keşfet", featuresEyebrow:"Yaratıcı Araçlarımız",
