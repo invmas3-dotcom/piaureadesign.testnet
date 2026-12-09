@@ -262,6 +262,7 @@ const translations = {
   
   it: {
     home:"Home", studio:"Studio di design", gallery:"Galleria", plans:"Abbonamenti", login:"Accedi",
+    support:"Assistenza e contatti",
     heroEyebrow:"✦ Piattaforma creativa di design con IA", heroTitle:"Trasforma le tue idee in<br><span>creazioni straordinarie</span>",
     heroDesc:"Scopri il design intelligente. Crea immagini, loghi e progetti professionali.",
     start:"Inizia a progettare ✦", explore:"Esplora i progetti", featuresEyebrow:"I nostri strumenti creativi",
