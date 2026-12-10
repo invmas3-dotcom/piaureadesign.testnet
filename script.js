@@ -582,7 +582,7 @@ function setPlaceholder(selector, value) {
 // =====================================
 
 const languageSelect = $("#language");
-
+let currentPiUsername = "";
 function applyLanguage(lang) {
   if (!translations[lang]) {
     lang = "en";
