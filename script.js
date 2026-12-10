@@ -895,14 +895,11 @@ if (loginModal && $("#loginBtn")) {
       );
 
       const response = await fetch("/api/auth/verify", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          accessToken: authResult.accessToken
-        })
-      });
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${authResult.accessToken}`
+  }
+});
 
       const result = await response.json();
 
