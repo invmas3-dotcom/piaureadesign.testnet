@@ -909,7 +909,9 @@ if (loginModal && $("#loginBtn")) {
 
       loginModal.classList.remove("active");
 
-      alert("Welcome, " + result.username + "!");
+      currentPiUsername = result.username;
+$("#loginBtnText").textContent = currentPiUsername;
+alert("Welcome, " + currentPiUsername + "!");
 
     } catch (error) {
       console.error("Pi Login Error:", error);
