@@ -874,11 +874,55 @@ if (menuToggle && navigation) {
 
 const loginModal = $("#loginModal");
 
+
 if (loginModal && $("#loginBtn")) {
-  $("#loginBtn").addEventListener("click", () => {
-    loginModal.classList.add("active");
+  $("#loginBtn").addEventListener("click", async () => {
+    const loginBtn = $("#loginBtn");
+
+    try {
+      if (!window.Pi) {
+        alert("Please open PI Aurea Design in Pi Browser.");
+        return;
+      }
+
+      loginBtn.disabled = true;
+
+      const authResult = await window.Pi.authenticate(
+        ["username"],
+        function (payment) {
+          console.warn("Incomplete payment:", payment);
+        }
+      );
+
+      const response = await fetch("/api/auth/verify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          accessToken: authResult.accessToken
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error("Pi account verification failed.");
+      }
+
+      loginModal.classList.remove("active");
+
+      alert("Welcome, " + result.username + "!");
+
+    } catch (error) {
+      console.error("Pi Login Error:", error);
+      alert(error.message || "Pi login failed.");
+    } finally {
+      loginBtn.disabled = false;
+    }
   });
 }
+
 
 if (loginModal) {
   const closeModal = loginModal.querySelector(
