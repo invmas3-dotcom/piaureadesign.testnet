@@ -610,7 +610,7 @@ function applyLanguage(lang) {
     }
   });
 
-  setText("#loginBtn", t.login);
+  setText("#loginBtnText", t.login);
   setText("#supportLink", t.support);
   
 
