@@ -1,83 +1,81 @@
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
     const apiKey = process.env.PI_API_KEY;
 
     if (!apiKey) {
-      return res.status(500).json({
-        error: "Pi API key is not configured"
-      });
+      return res.status(500).json({ error: "Pi API key missing" });
     }
 
-    const authHeader = req.headers.authorization || "";
-    const accessToken = authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : "";
-
-    if (!accessToken) {
-      return res.status(401).json({
-        error: "Missing Pi access token"
-      });
+    const token = (req.headers.authorization || "").replace(/^Bearer /, "");
+    if (!token) {
+      return res.status(401).json({ error: "Missing access token" });
     }
 
     const { paymentId, txid } = req.body || {};
 
     if (
       typeof paymentId !== "string" ||
-      !/^[a-zA-Z0-9_-]+$/.test(paymentId) ||
+      !paymentId.trim() ||
       typeof txid !== "string" ||
       !/^[a-fA-F0-9]{64}$/.test(txid)
     ) {
-      return res.status(400).json({
-        error: "Invalid payment ID or transaction ID"
-      });
+      return res.status(400).json({ error: "Invalid payment data" });
     }
 
-    const baseUrl = "https://api.minepi.com/v2";
+    const base = "https://api.minepi.com/v2";
 
-    // Verify Pi user
-    const userResponse = await fetch(`${baseUrl}/me`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`
-      }
+    // Verify logged-in user
+    const userRes = await fetch(`${base}/me`, {
+      headers: { Authorization: `Bearer ${token}` }
     });
 
-    if (!userResponse.ok) {
-      return res.status(401).json({
-        error: "Pi user verification failed"
-      });
+    if (!userRes.ok) {
+      return res.status(401).json({ error: "User verification failed" });
     }
 
-    const user = await userResponse.json();
+    const user = await userRes.json();
 
-    // Retrieve payment details
-    const paymentResponse = await fetch(
-      `${baseUrl}/payments/${encodeURIComponent(paymentId)}`,
+    // Retrieve payment
+    const paymentRes = await fetch(
+      `${base}/payments/${encodeURIComponent(paymentId)}`,
       {
-        headers: {
-          Authorization: `Key ${apiKey}`
-        }
+        headers: { Authorization: `Key ${apiKey}` }
       }
     );
 
-    const payment = await paymentResponse.json();
+    const payment = await paymentRes.json();
 
-    if (!paymentResponse.ok) {
-      return res.status(paymentResponse.status).json({
-        error: "Could not retrieve payment"
+    if (!paymentRes.ok) {
+      return res.status(paymentRes.status).json({
+        error: "Payment lookup failed"
       });
     }
 
     if (payment.user_uid !== user.uid) {
-      return res.status(403).json({
-        error: "Payment does not belong to this user"
+      return res.status(403).json({ error: "Wrong payment owner" });
+    }
+
+    // Validate Testnet payment details
+    if (
+      payment.amount !== 0.1 ||
+      payment.memo !== "PI Aurea Design - Testnet Payment" ||
+      payment.metadata?.purpose !== "testnet_payment" ||
+      payment.metadata?.app !== "piaureadesign" ||
+      payment.direction !== "user_to_app" ||
+      payment.network !== "Pi Testnet"
+    ) {
+      return res.status(400).json({
+        error: "Payment details do not match Testnet test"
       });
+    }
+
+    if (payment.status?.cancelled || payment.status?.user_cancelled) {
+      return res.status(400).json({ error: "Payment cancelled" });
     }
 
     if (payment.status?.developer_completed) {
@@ -87,19 +85,26 @@ module.exports = async (req, res) => {
       });
     }
 
-    if (
-      !payment.status?.developer_approved ||
-      payment.status?.cancelled ||
-      payment.status?.user_cancelled
-    ) {
+    if (!payment.status?.developer_approved) {
       return res.status(400).json({
-        error: "Payment is not ready for completion"
+        error: "Payment has not been approved"
       });
     }
 
-    // Complete payment through Pi Platform API
-    const completionResponse = await fetch(
-      `${baseUrl}/payments/${encodeURIComponent(paymentId)}/complete`,
+    // Verify blockchain transaction
+    if (
+      !payment.status?.transaction_verified ||
+      !payment.transaction?.verified ||
+      payment.transaction.txid !== txid
+    ) {
+      return res.status(400).json({
+        error: "Blockchain transaction is not verified"
+      });
+    }
+
+    // Complete payment with Pi
+    const completeRes = await fetch(
+      `${base}/payments/${encodeURIComponent(paymentId)}/complete`,
       {
         method: "POST",
         headers: {
@@ -110,16 +115,30 @@ module.exports = async (req, res) => {
       }
     );
 
-    const result = await completionResponse.json();
+    const result = await completeRes.json();
 
-    return res.status(completionResponse.status).json(result);
+    if (
+      !completeRes.ok ||
+      !result.status?.developer_completed ||
+      !result.status?.transaction_verified
+    ) {
+      return res.status(502).json({
+        error: "Pi did not confirm payment completion"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      completed: true,
+      paymentId: result.identifier,
+      txid: result.transaction?.txid
+    });
 
   } catch (error) {
-    console.error("Pi payment completion error:", error);
+    console.error("Pi completion error:", error);
 
     return res.status(500).json({
       error: "Payment completion server error"
     });
   }
 };
-
