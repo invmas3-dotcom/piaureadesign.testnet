@@ -950,64 +950,83 @@ if (testPiPaymentBtn) {
           }
         },
         {
-          onReadyForServerApproval: async (paymentId) => {
-            const response = await fetch("/api/payments/approve", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${currentPiAccessToken}`
-              },
-              body: JSON.stringify({ paymentId })
-            });
+          
+onReadyForServerApproval: async (paymentId) => {
+  try {
+    studioMessage.textContent = "Approving Pi payment...";
 
-            if (!response.ok) {
-              throw new Error("Pi payment approval failed.");
-            }
-          },
+    const response = await fetch("/api/payments/approve", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${currentPiAccessToken}`
+      },
+      body: JSON.stringify({ paymentId })
+    });
 
-          onReadyForServerCompletion: async (paymentId, txid) => {
-            const response = await fetch("/api/payments/complete", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${currentPiAccessToken}`
-              },
-              body: JSON.stringify({ paymentId, txid })
-            });
+    const result = await response.json();
 
-            const result = await response.json();
-
-            if (!response.ok) {
-              throw new Error(
-                result.error || "Pi payment completion failed."
-              );
-            }
-
-            studioMessage.textContent =
-              "Pi Testnet payment completed successfully!";
-            alert("Testnet payment successful!");
-          },
-
-          onCancel: (paymentId) => {
-            studioMessage.textContent = "Payment cancelled.";
-            testPiPaymentBtn.disabled = false;
-          },
-
-          onError: (error) => {
-            console.error("Pi payment error:", error);
-            studioMessage.textContent =
-              "Payment error: " + (error.message || "Please try again.");
-            testPiPaymentBtn.disabled = false;
-          }
-        }
-      );
-
-    } catch (error) {
-      console.error("Testnet payment error:", error);
-      studioMessage.textContent = error.message;
-      testPiPaymentBtn.disabled = false;
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Pi payment approval failed.");
     }
-  });
+
+  } catch (error) {
+    console.error("Pi approval error:", error);
+    studioMessage.textContent = error.message;
+    testPiPaymentBtn.disabled = false;
+    throw error;
+  }
+},
+
+onReadyForServerCompletion: async (paymentId, txid) => {
+  try {
+    studioMessage.textContent = "Completing Pi payment...";
+
+    const response = await fetch("/api/payments/complete", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${currentPiAccessToken}`
+      },
+      body: JSON.stringify({ paymentId, txid })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Pi payment completion failed."
+      );
+    }
+
+    studioMessage.textContent =
+      "Pi Testnet payment completed successfully!";
+
+    testPiPaymentBtn.disabled = false;
+    alert("Testnet payment successful!");
+
+  } catch (error) {
+    console.error("Pi completion error:", error);
+    studioMessage.textContent = error.message;
+    testPiPaymentBtn.disabled = false;
+    throw error;
+  }
+},
+
+onCancel: (paymentId) => {
+  studioMessage.textContent = "Payment cancelled.";
+  testPiPaymentBtn.disabled = false;
+},
+
+onError: (error) => {
+  console.error("Pi payment error:", error);
+
+  studioMessage.textContent =
+    "Payment error: " + (error.message || "Please try again.");
+
+  testPiPaymentBtn.disabled = false;
+}
+
 }
 
 
