@@ -924,6 +924,92 @@ alert("Welcome, " + currentPiUsername + "!");
   });
 }
 
+const testPiPaymentBtn = document.getElementById("testPiPaymentBtn");
+
+if (testPiPaymentBtn) {
+  testPiPaymentBtn.addEventListener("click", async () => {
+    if (!window.Pi || !currentPiAccessToken) {
+      alert("Please sign in with Pi first.");
+      return;
+    }
+
+    testPiPaymentBtn.disabled = true;
+
+    const studioMessage = document.getElementById("studioMessage");
+
+    try {
+      studioMessage.textContent = "Preparing Pi Testnet payment...";
+
+      window.Pi.createPayment(
+        {
+          amount: 0.1,
+          memo: "PI Aurea Design - Testnet Payment",
+          metadata: {
+            purpose: "testnet_payment",
+            app: "piaureadesign"
+          }
+        },
+        {
+          onReadyForServerApproval: async (paymentId) => {
+            const response = await fetch("/api/payments/approve", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${currentPiAccessToken}`
+              },
+              body: JSON.stringify({ paymentId })
+            });
+
+            if (!response.ok) {
+              throw new Error("Pi payment approval failed.");
+            }
+          },
+
+          onReadyForServerCompletion: async (paymentId, txid) => {
+            const response = await fetch("/api/payments/complete", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${currentPiAccessToken}`
+              },
+              body: JSON.stringify({ paymentId, txid })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+              throw new Error(
+                result.error || "Pi payment completion failed."
+              );
+            }
+
+            studioMessage.textContent =
+              "Pi Testnet payment completed successfully!";
+            alert("Testnet payment successful!");
+          },
+
+          onCancel: (paymentId) => {
+            studioMessage.textContent = "Payment cancelled.";
+            testPiPaymentBtn.disabled = false;
+          },
+
+          onError: (error) => {
+            console.error("Pi payment error:", error);
+            studioMessage.textContent =
+              "Payment error: " + (error.message || "Please try again.");
+            testPiPaymentBtn.disabled = false;
+          }
+        }
+      );
+
+    } catch (error) {
+      console.error("Testnet payment error:", error);
+      studioMessage.textContent = error.message;
+      testPiPaymentBtn.disabled = false;
+    }
+  });
+}
+
 
 if (loginModal) {
   const closeModal = loginModal.querySelector(
