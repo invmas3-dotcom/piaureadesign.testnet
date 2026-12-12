@@ -583,6 +583,7 @@ function setPlaceholder(selector, value) {
 
 const languageSelect = $("#language");
 let currentPiUsername = "";
+let currentPiAccessToken = "";
 function applyLanguage(lang) {
   if (!translations[lang]) {
     lang = "en";
