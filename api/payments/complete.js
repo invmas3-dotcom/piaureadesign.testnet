@@ -91,16 +91,7 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Verify blockchain transaction
-    if (
-      !payment.status?.transaction_verified ||
-      !payment.transaction?.verified ||
-      payment.transaction.txid !== txid
-    ) {
-      return res.status(400).json({
-        error: "Blockchain transaction is not verified"
-      });
-    }
+    
 
     // Complete payment with Pi
     const completeRes = await fetch(
