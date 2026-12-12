@@ -911,6 +911,7 @@ if (loginModal && $("#loginBtn")) {
       loginModal.classList.remove("active");
 
       currentPiUsername = result.username;
+      currentPiAccessToken = authResult.accessToken;
 $("#loginBtnText").textContent = currentPiUsername;
 alert("Welcome, " + currentPiUsername + "!");
 
