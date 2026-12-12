@@ -1000,34 +1000,108 @@ onReadyForServerCompletion: async (paymentId, txid) => {
     }
 
     studioMessage.textContent =
-      "Pi Testnet payment completed successfully!";
 
-    testPiPaymentBtn.disabled = false;
-    alert("Testnet payment successful!");
+const testPiPaymentBtn = document.getElementById("testPiPaymentBtn");
 
-  } catch (error) {
-    console.error("Pi completion error:", error);
-    studioMessage.textContent = error.message;
-    testPiPaymentBtn.disabled = false;
-    throw error;
-  }
-},
+if (testPiPaymentBtn) {
+  testPiPaymentBtn.addEventListener("click", async () => {
+    if (!window.Pi || !currentPiAccessToken) {
+      alert("Please sign in with Pi first.");
+      return;
+    }
 
-onCancel: (paymentId) => {
-  studioMessage.textContent = "Payment cancelled.";
-  testPiPaymentBtn.disabled = false;
-},
+    testPiPaymentBtn.disabled = true;
 
-onError: (error) => {
-  console.error("Pi payment error:", error);
+    const studioMessage = document.getElementById("studioMessage");
 
-  studioMessage.textContent =
-    "Payment error: " + (error.message || "Please try again.");
+    try {
+      studioMessage.textContent = "Preparing Pi Testnet payment...";
 
-  testPiPaymentBtn.disabled = false;
+      window.Pi.createPayment(
+        {
+          amount: 0.1,
+          memo: "PI Aurea Design - Testnet Payment",
+          metadata: {
+            purpose: "testnet_payment",
+            app: "piaureadesign"
+          }
+        },
+        {
+          onReadyForServerApproval: async (paymentId) => {
+            try {
+              const response = await fetch("/api/payments/approve", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${currentPiAccessToken}`
+                },
+                body: JSON.stringify({ paymentId })
+              });
+
+              const result = await response.json();
+
+              if (!response.ok || !result.success) {
+                throw new Error(result.error || "Pi payment approval failed.");
+              }
+            } catch (error) {
+              console.error("Pi approval error:", error);
+              studioMessage.textContent = error.message;
+              throw error;
+            }
+          },
+
+          onReadyForServerCompletion: async (paymentId, txid) => {
+            try {
+              const response = await fetch("/api/payments/complete", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${currentPiAccessToken}`
+                },
+                body: JSON.stringify({ paymentId, txid })
+              });
+
+              const result = await response.json();
+
+              if (!response.ok || !result.success) {
+                throw new Error(result.error || "Pi payment completion failed.");
+              }
+
+              studioMessage.textContent =
+                "Pi Testnet payment completed successfully!";
+
+              alert("Testnet payment successful!");
+              testPiPaymentBtn.disabled = false;
+
+            } catch (error) {
+              console.error("Pi completion error:", error);
+              studioMessage.textContent = error.message;
+              throw error;
+            }
+          },
+
+          onCancel: (paymentId) => {
+            studioMessage.textContent = "Payment cancelled.";
+            testPiPaymentBtn.disabled = false;
+          },
+
+          onError: (error) => {
+            console.error("Pi payment error:", error);
+            studioMessage.textContent =
+              "Payment error: " + (error.message || "Please try again.");
+            testPiPaymentBtn.disabled = false;
+          }
+        }
+      );
+
+    } catch (error) {
+      console.error("Testnet payment error:", error);
+      studioMessage.textContent = error.message || "Payment could not start.";
+      testPiPaymentBtn.disabled = false;
+    }
+  });
 }
 
-}
 
 
 if (loginModal) {
