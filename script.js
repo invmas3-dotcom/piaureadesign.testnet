@@ -829,7 +829,7 @@ function applyLanguage(lang) {
 
 if (languageSelect) {
   languageSelect.addEventListener("change", (event) => {
-    alert("Selected: " + event.target.value);
+    
     applyLanguage(event.target.value);
   });
 }
