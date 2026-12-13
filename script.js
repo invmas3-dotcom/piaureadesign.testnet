@@ -927,6 +927,35 @@ function (payment) {
 
       currentPiUsername = result.username;
       currentPiAccessToken = authResult.accessToken;
+      if (incompletePiPayment) {
+  try {
+    const recoveryResponse = await fetch("/api/payments/recover", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${currentPiAccessToken}`
+      },
+      body: JSON.stringify({
+        paymentId: incompletePiPayment.identifier,
+        txid: incompletePiPayment.transaction?.txid
+      })
+    });
+
+    const recoveryResult = await recoveryResponse.json();
+
+    if (!recoveryResponse.ok || !recoveryResult.success) {
+      throw new Error(
+        recoveryResult.error || "Payment recovery failed."
+      );
+    }
+
+    console.log("Incomplete payment recovered:", recoveryResult);
+    incompletePiPayment = null;
+
+  } catch (error) {
+    console.error("Payment recovery error:", error);
+  }
+}
 $("#loginBtnText").textContent = currentPiUsername;
 alert("Welcome, " + currentPiUsername + "!");
 
