@@ -81,12 +81,14 @@ module.exports = async (req, res) => {
     }
 
     // Verify the actual blockchain transaction
-    if (
-      !payment.status?.developer_approved ||
-      !payment.status?.transaction_verified ||
-      payment.transaction?.verified !== true ||
-      payment.transaction?.txid !== txid
-    ) {
+    const txid = payment.transaction?.txid;
+
+if (
+  !payment.status?.developer_approved ||
+  !payment.status?.transaction_verified ||
+  typeof txid !== "string" ||
+  txid !== submittedTxid
+) {
       return res.status(409).json({
         error: "Payment transaction is not verified"
       });
