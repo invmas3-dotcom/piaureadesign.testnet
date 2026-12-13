@@ -901,9 +901,10 @@ async function (payment) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        paymentId: payment.identifier
-      })
-    });
+  paymentId: payment.identifier,
+  txid: payment.transaction?.txid
+})
+});
 
     const result = await response.json();
 
