@@ -48,6 +48,37 @@ module.exports = async (req, res) => {
         error: "Pi payment lookup failed"
       });
     }
+    // Verify the authenticated Pi user
+const authHeader = req.headers.authorization || "";
+const accessToken = authHeader.startsWith("Bearer ")
+  ? authHeader.slice(7)
+  : "";
+
+if (!accessToken) {
+  return res.status(401).json({
+    error: "Authentication required"
+  });
+}
+
+const userRes = await fetch(`${base}/me`, {
+  headers: {
+    Authorization: `Bearer ${accessToken}`
+  }
+});
+
+if (!userRes.ok) {
+  return res.status(401).json({
+    error: "Pi user verification failed"
+  });
+}
+
+const user = await userRes.json();
+
+if (!user.uid || payment.user_uid !== user.uid) {
+  return res.status(403).json({
+    error: "Payment does not belong to this user"
+  });
+}
 
     // Verify application payment details
     if (
