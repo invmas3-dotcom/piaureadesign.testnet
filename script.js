@@ -828,6 +828,7 @@ function applyLanguage(lang) {
 
 if (languageSelect) {
   languageSelect.addEventListener("change", (event) => {
+    console.log("Selected language:", event.target.value);
     applyLanguage(event.target.value);
   });
 }
