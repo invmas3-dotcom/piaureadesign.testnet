@@ -905,7 +905,6 @@ function (payment) {
 }
 );
   
-```
 
       const response = await fetch("/api/auth/verify", {
   method: "POST",
