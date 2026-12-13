@@ -15,24 +15,27 @@ module.exports = async (req, res) => {
       });
     }
 
-    const { paymentId } = req.body || {};
+    const { paymentId, txid } = req.body || {};
 
     if (
       typeof paymentId !== "string" ||
-      !paymentId.trim()
+      !paymentId.trim() ||
+      typeof txid !== "string" ||
+      !/^[a-fA-F0-9]{64}$/.test(txid)
     ) {
       return res.status(400).json({
-        error: "Invalid payment ID"
+        error: "Invalid payment data"
       });
     }
 
     const base = "https://api.minepi.com/v2";
+
     const headers = {
       Authorization: `Key ${apiKey}`,
       "Content-Type": "application/json"
     };
 
-    // Retrieve payment directly from Pi
+    // Retrieve the authoritative payment from Pi
     const paymentRes = await fetch(
       `${base}/payments/${encodeURIComponent(paymentId)}`,
       { headers }
@@ -42,11 +45,11 @@ module.exports = async (req, res) => {
 
     if (!paymentRes.ok) {
       return res.status(502).json({
-        error: "Pi payment verification failed"
+        error: "Pi payment lookup failed"
       });
     }
 
-    // Verify payment belongs to this app
+    // Verify application payment details
     if (
       payment.identifier !== paymentId ||
       payment.amount !== 0.1 ||
@@ -57,7 +60,7 @@ module.exports = async (req, res) => {
       payment.network !== "Pi Testnet"
     ) {
       return res.status(403).json({
-        error: "Payment does not belong to this app"
+        error: "Payment does not match this application"
       });
     }
 
@@ -77,21 +80,19 @@ module.exports = async (req, res) => {
       });
     }
 
-    const txid = payment.transaction?.txid;
-
+    // Verify the actual blockchain transaction
     if (
       !payment.status?.developer_approved ||
       !payment.status?.transaction_verified ||
       payment.transaction?.verified !== true ||
-      typeof txid !== "string" ||
-      !/^[a-fA-F0-9]{64}$/.test(txid)
+      payment.transaction?.txid !== txid
     ) {
       return res.status(409).json({
-        error: "Payment transaction is not verified or approved"
+        error: "Payment transaction is not verified"
       });
     }
 
-    // Complete the existing verified payment
+    // Complete the existing payment
     const completeRes = await fetch(
       `${base}/payments/${encodeURIComponent(paymentId)}/complete`,
       {
