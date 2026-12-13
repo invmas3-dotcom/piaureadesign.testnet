@@ -121,6 +121,8 @@ const translations = {
    f3:"Modifiez et personnalisez vos images et vos créations.",
    f4h:"Bibliothèque de créations",
    f4:"Enregistrez vos créations et organisez votre bibliothèque.",
+    studioEyebrow:"Votre espace créatif",
+studioTitle:"Studio de création",
     studioDesc:"Décrivez votre idée ou importez une image pour commencer.", promptLabel:"Décrivez le design que vous souhaitez créer",
     promptPlaceholder:"Exemple : une publicité professionnelle pour une marque en violet et or...",
     upload:"Importer une image depuis votre appareil", formats:"PNG, JPG ou WEBP", generate:"✦ Générer avec l’IA",
