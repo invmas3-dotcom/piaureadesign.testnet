@@ -890,10 +890,40 @@ if (loginModal && $("#loginBtn")) {
 
       const authResult = await window.Pi.authenticate(
         ["username", "payments"],
-        function (payment) {
-          console.warn("Incomplete payment:", payment);
-        }
+        
+async function (payment) {
+  try {
+    console.warn("Incomplete payment:", payment.identifier);
+
+    const response = await fetch("/api/payments/recover", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        paymentId: payment.identifier
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Payment recovery failed."
       );
+    }
+
+    console.log("Incomplete payment recovered:", result);
+
+  } catch (error) {
+    console.error("Payment recovery error:", error);
+  }
+}
+```
+
+هذا التعديل يخص callback فقط، ولا يغيّر تسجيل الدخول أو الترجمات أو الدفع العادي.
+
+**لا تختبر دفعاً جديداً الآن.** احفظ التعديل في GitHub واكتب لي «تم» لنراجع النشر قبل الاختبار.
 
       const response = await fetch("/api/auth/verify", {
   method: "POST",
