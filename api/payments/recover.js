@@ -18,11 +18,11 @@ module.exports = async (req, res) => {
     const { paymentId, txid: submittedTxid } = req.body || {};
 
     if (
-      typeof paymentId !== "string" ||
-      !paymentId.trim() ||
-      typeof txid !== "string" ||
-      !/^[a-fA-F0-9]{64}$/.test(txid)
-    ) {
+  typeof paymentId !== "string" ||
+  !paymentId.trim() ||
+  typeof submittedTxid !== "string" ||
+  !/^[a-fA-F0-9]{64}$/.test(submittedTxid)
+) {
       return res.status(400).json({
         error: "Invalid payment data"
       });
