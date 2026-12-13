@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
       "Content-Type": "application/json"
     };
 
-    // Retrieve the authoritative payment from Pi
+    // Retrieve payment directly from Pi
     const paymentRes = await fetch(
       `${base}/payments/${encodeURIComponent(paymentId)}`,
       { headers }
@@ -42,11 +42,11 @@ module.exports = async (req, res) => {
 
     if (!paymentRes.ok) {
       return res.status(502).json({
-        error: "Could not verify payment with Pi"
+        error: "Pi payment verification failed"
       });
     }
 
-    // Validate this application's Testnet payment
+    // Verify payment belongs to this app
     if (
       payment.identifier !== paymentId ||
       payment.amount !== 0.1 ||
@@ -56,8 +56,8 @@ module.exports = async (req, res) => {
       payment.direction !== "user_to_app" ||
       payment.network !== "Pi Testnet"
     ) {
-      return res.status(400).json({
-        error: "Payment details do not match"
+      return res.status(403).json({
+        error: "Payment does not belong to this app"
       });
     }
 
@@ -77,42 +77,21 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Require a verified blockchain transaction
     const txid = payment.transaction?.txid;
 
     if (
-      !txid ||
+      !payment.status?.developer_approved ||
       !payment.status?.transaction_verified ||
-      payment.transaction?.verified !== true
+      payment.transaction?.verified !== true ||
+      typeof txid !== "string" ||
+      !/^[a-fA-F0-9]{64}$/.test(txid)
     ) {
       return res.status(409).json({
-        error: "Blockchain transaction is not verified yet"
+        error: "Payment transaction is not verified or approved"
       });
     }
 
-    // Approve if approval is still missing
-    if (!payment.status?.developer_approved) {
-      const approveRes = await fetch(
-        `${base}/payments/${encodeURIComponent(paymentId)}/approve`,
-        {
-          method: "POST",
-          headers
-        }
-      );
-
-      const approved = await approveRes.json();
-
-      if (
-        !approveRes.ok ||
-        !approved.status?.developer_approved
-      ) {
-        return res.status(502).json({
-          error: "Payment approval failed"
-        });
-      }
-    }
-
-    // Complete the verified payment
+    // Complete the existing verified payment
     const completeRes = await fetch(
       `${base}/payments/${encodeURIComponent(paymentId)}/complete`,
       {
