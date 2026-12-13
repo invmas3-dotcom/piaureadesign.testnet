@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
       });
     }
 
-    const { paymentId, txid } = req.body || {};
+    const { paymentId, txid: submittedTxid } = req.body || {};
 
     if (
       typeof paymentId !== "string" ||
