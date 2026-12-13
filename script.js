@@ -896,18 +896,8 @@ function (payment) {
   console.warn("Incomplete payment found:", payment.identifier);
   incompletePiPayment = payment;
 }
-    const response = await fetch("/api/payments/recover", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-  paymentId: payment.identifier,
-  txid: payment.transaction?.txid
-})
-});
-
-
+);
+  
 ```
 
       const response = await fetch("/api/auth/verify", {
