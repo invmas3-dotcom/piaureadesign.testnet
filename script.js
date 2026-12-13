@@ -1,5 +1,4 @@
 const $ = (selector) => document.querySelector(selector);
-alert("PI Aurea Design: JavaScript is working");
 const $$ = (selector) => document.querySelectorAll(selector);
 let incompletePiPayment = null;
 
