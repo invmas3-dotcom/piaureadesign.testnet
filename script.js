@@ -921,10 +921,6 @@ async function (payment) {
 }
 ```
 
-هذا التعديل يخص callback فقط، ولا يغيّر تسجيل الدخول أو الترجمات أو الدفع العادي.
-
-**لا تختبر دفعاً جديداً الآن.** احفظ التعديل في GitHub واكتب لي «تم» لنراجع النشر قبل الاختبار.
-
       const response = await fetch("/api/auth/verify", {
   method: "POST",
   headers: {
