@@ -1,5 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
+let incompletePiPayment = null;
 
 // PI Aurea Design — complete 10-language interface
 // AI generation, authentication and Pi payments remain placeholders until securely connected.
