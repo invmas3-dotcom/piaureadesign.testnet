@@ -826,12 +826,14 @@ function applyLanguage(lang) {
 // 4. Language selector
 // =====================================
 
+
 if (languageSelect) {
   languageSelect.addEventListener("change", (event) => {
-    console.log("Selected language:", event.target.value);
+    alert("Selected: " + event.target.value);
     applyLanguage(event.target.value);
   });
 }
+
 
 // =====================================
 // 5. Load saved language
