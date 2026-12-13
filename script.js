@@ -891,10 +891,10 @@ if (loginModal && $("#loginBtn")) {
       const authResult = await window.Pi.authenticate(
         ["username", "payments"],
         
-async function (payment) {
-  try {
-    console.warn("Incomplete payment:", payment.identifier);
-
+function (payment) {
+  console.warn("Incomplete payment found:", payment.identifier);
+  incompletePiPayment = payment;
+}
     const response = await fetch("/api/payments/recover", {
       method: "POST",
       headers: {
