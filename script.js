@@ -907,20 +907,7 @@ function (payment) {
 })
 });
 
-    const result = await response.json();
 
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.error || "Payment recovery failed."
-      );
-    }
-
-    console.log("Incomplete payment recovered:", result);
-
-  } catch (error) {
-    console.error("Payment recovery error:", error);
-  }
-}
 ```
 
       const response = await fetch("/api/auth/verify", {
