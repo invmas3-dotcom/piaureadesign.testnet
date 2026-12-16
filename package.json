@@ -1,0 +1,12 @@
+
+{
+  "name": "piaureadesign-testnet",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pi-backend": "^1.0.0"
+  }
+}
