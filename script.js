@@ -897,7 +897,7 @@ if (loginModal && $("#loginBtn")) {
       loginBtn.disabled = true;
 
       const authResult = await window.Pi.authenticate(
-        ["username", "payments"],
+  ["username", "payments", "wallet_address"],
         
 function (payment) {
   console.warn("Incomplete payment found:", payment.identifier);
