@@ -35,12 +35,12 @@ module.exports = async (req, res) => {
     }
 
     const user = await piResponse.json();
-
-    return res.status(200).json({
-      success: true,
-      uid: user.uid,
-      username: user.username
-    });
+return res.status(200).json({
+  success: true,
+  uid: user.uid,
+  username: user.username,
+  wallet_address: user.wallet_address
+});
 
   } catch (error) {
     console.error("Pi verification error:", error);
