@@ -924,6 +924,8 @@ function (payment) {
 
       currentPiUsername = result.username;
       currentPiAccessToken = authResult.accessToken;
+      currentPiWalletAddress =
+  authResult.user?.wallet_address || null;
       if (incompletePiPayment) {
   try {
     const recoveryResponse = await fetch("/api/payments/recover", {
