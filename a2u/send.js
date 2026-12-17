@@ -166,7 +166,13 @@ await sql`
       payment: completed
     });
 
-  } catch (error) {
+    } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        success: false,
+        error: "Another A2U payment is active. Resolve it before sending another payment."
+      });
+    }
     if (recordId) {
       try {
         await sql`
