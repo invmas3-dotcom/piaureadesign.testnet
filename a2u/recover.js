@@ -137,17 +137,21 @@ module.exports = async (req, res) => {
         });
         continue;
       }
-if (
-  payment.user_uid !== record.recipient_uid ||
-  Number(payment.amount) !== Number(record.amount) ||
-  payment.memo !== record.memo ||
-  payment.direction !== "app_to_user" ||
-  payment.network !== "Pi Testnet" ||
-  payment.status?.cancelled === true ||
-  payment.status?.user_cancelled === true
-) {
-      direction !== "app_to_user"
+      if (
+        payment.user_uid !== record.recipient_uid ||
+        Number(payment.amount) !== Number(record.amount) ||
+        payment.memo !== record.memo ||
+        payment.direction !== "app_to_user" ||
+        payment.network !== "Pi Testnet" ||
+        payment.status?.cancelled === true ||
+        payment.status?.user_cancelled === true
       ) {
+        results.push({
+          payment_id: paymentId,
+          status: "payment_data_mismatch"
+        });
+        continue;
+      }
         results.push({
           payment_id: paymentId,
           status: "payment_data_mismatch"
@@ -192,14 +196,6 @@ if (
         results.push({
           payment_id: paymentId,
           status: "transaction_id_mismatch"
-        });
-        continue;
-      }
-
-      if (payment.status?.cancelled === true) {
-        results.push({
-          payment_id: paymentId,
-          status: "payment_cancelled"
         });
         continue;
       }
