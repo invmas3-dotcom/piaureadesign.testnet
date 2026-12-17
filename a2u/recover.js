@@ -146,12 +146,7 @@ module.exports = async (req, res) => {
         payment.status?.cancelled === true ||
         payment.status?.user_cancelled === true
       ) {
-        results.push({
-          payment_id: paymentId,
-          status: "payment_data_mismatch"
-        });
-        continue;
-      }
+        
         results.push({
           payment_id: paymentId,
           status: "payment_data_mismatch"
