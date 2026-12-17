@@ -95,6 +95,13 @@ module.exports = async (req, res) => {
 
     recordId = inserted[0].id;
 
+await sql`
+  UPDATE a2u_transactions
+  SET status = 'pending',
+      updated_at = NOW()
+  WHERE id = ${recordId}
+`;
+
     const pi = new PiNetwork(
       process.env.PI_API_KEY,
       process.env.PI_WALLET_PRIVATE_SEED
