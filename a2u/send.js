@@ -138,12 +138,20 @@ const completed = await pi.completePayment(paymentId, txid);
 
 if (
   !completed ||
-  !completed.status ||
-  completed.status.developer_completed !== true ||
-  completed.status.transaction_verified !== true ||
-  !completed.transaction ||
-  completed.transaction.txid !== txid ||
-  completed.transaction.verified !== true
+  completed.identifier !== paymentId ||
+  completed.user_uid !== recipient_uid.trim() ||
+  Number(completed.amount) !== amount ||
+  completed.memo !== memo.trim() ||
+  completed.direction !== "app_to_user" ||
+  completed.network !== "Pi Testnet" ||
+  completed.status?.developer_completed !== true ||
+  completed.status?.transaction_verified !== true ||
+  completed.status?.cancelled !== false ||
+  completed.status?.user_cancelled !== false ||
+  completed.transaction?.txid !== txid ||
+  completed.transaction?.verified !== true ||
+  completed.metadata?.idempotency_key !== idempotency_key ||
+  String(completed.metadata?.database_id) !== String(recordId)
 ) {
   throw new Error("Pi payment verification incomplete");
 }
@@ -166,13 +174,8 @@ await sql`
       payment: completed
     });
 
-    } catch (error) {
-    if (error.code === "23505") {
-      return res.status(409).json({
-        success: false,
-        error: "Another A2U payment is active. Resolve it before sending another payment."
-      });
-    }
+        } catch (error) {
+
     if (recordId) {
       try {
         await sql`
@@ -183,6 +186,13 @@ await sql`
             AND status != 'completed'
         `;
       } catch (_) {}
+    }
+
+    if (error.code === "23505") {
+      return res.status(409).json({
+        success: false,
+        error: "A payment conflict occurred. Check the transaction record before retrying."
+      });
     }
 
     return res.status(500).json({
