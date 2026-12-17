@@ -1,4 +1,5 @@
-
+const PiNetworkModule = require("pi-backend");
+const PiNetwork = PiNetworkModule.default || PiNetworkModule;
 const { neon } = require("@neondatabase/serverless");
 const crypto = require("crypto");
 
@@ -28,7 +29,11 @@ module.exports = async (req, res) => {
     });
   }
 
-  if (!process.env.PI_API_KEY || !process.env.DATABASE_URL) {
+  if (
+    !process.env.PI_API_KEY ||
+    !process.env.PI_WALLET_PRIVATE_SEED ||
+    !process.env.DATABASE_URL
+  ) {
     return res.status(500).json({
       success: false,
       error: "Server configuration missing"
@@ -36,83 +41,68 @@ module.exports = async (req, res) => {
   }
 
   const sql = neon(process.env.DATABASE_URL);
-  const baseUrl = "https://api.minepi.com/v2";
 
   try {
-    const response = await fetch(
-      `${baseUrl}/payments/incomplete_server_payments`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Key ${process.env.PI_API_KEY}`,
-          "Content-Type": "application/json"
-        }
-      }
+    const pi = new PiNetwork(
+      process.env.PI_API_KEY,
+      process.env.PI_WALLET_PRIVATE_SEED
     );
 
-    if (!response.ok) {
-      return res.status(502).json({
-        success: false,
-        error: "Could not retrieve incomplete Pi payments"
+    const payments = await pi.getIncompleteServerPayments();
+
+    if (!Array.isArray(payments)) {
+      throw new Error("Invalid incomplete payments response");
+    }
+
+    if (payments.length === 0) {
+      return res.status(200).json({
+        success: true,
+        checked: 0,
+        results: [],
+        message: "No incomplete Pi payments found"
       });
     }
 
-    const data = await response.json();
-    const payments = data.incomplete_server_payments || [];
     const results = [];
 
     for (const payment of payments) {
       const paymentId = payment.identifier;
       const metadata = payment.metadata || {};
-      const txid = payment.transaction?.txid;
-      const verified = payment.transaction?.verified === true;
 
-      if (!paymentId) {
+      if (
+        !paymentId ||
+        !metadata.database_id ||
+        !metadata.idempotency_key
+      ) {
         results.push({
-          status: "missing_payment_id"
+          status: "missing_payment_metadata"
         });
         continue;
       }
 
-      let rows = await sql`
+      const databaseId = Number(metadata.database_id);
+
+      if (!Number.isSafeInteger(databaseId) || databaseId <= 0) {
+        results.push({
+          payment_id: paymentId,
+          status: "invalid_database_id"
+        });
+        continue;
+      }
+
+      const rows = await sql`
         SELECT id, recipient_uid, amount, memo,
                status, transaction_id, payment_id,
                idempotency_key
         FROM a2u_transactions
-        WHERE payment_id = ${paymentId}
+        WHERE id = ${databaseId}
         LIMIT 1
       `;
-
-      if (rows.length === 0 && metadata.idempotency_key) {
-        rows = await sql`
-          SELECT id, recipient_uid, amount, memo,
-                 status, transaction_id, payment_id,
-                 idempotency_key
-          FROM a2u_transactions
-          WHERE idempotency_key = ${metadata.idempotency_key}
-          LIMIT 1
-        `;
-      }
-
-      if (rows.length === 0 && metadata.database_id) {
-        const databaseId = Number(metadata.database_id);
-
-        if (Number.isSafeInteger(databaseId) && databaseId > 0) {
-          rows = await sql`
-            SELECT id, recipient_uid, amount, memo,
-                   status, transaction_id, payment_id,
-                   idempotency_key
-            FROM a2u_transactions
-            WHERE id = ${databaseId}
-            LIMIT 1
-          `;
-        }
-      }
 
       if (rows.length === 0) {
         results.push({
           payment_id: paymentId,
-          status: "not_found_in_database"
+          status: "database_record_not_found"
         });
         continue;
       }
@@ -137,55 +127,40 @@ module.exports = async (req, res) => {
         });
         continue;
       }
+
       if (
+        String(record.id) !== String(metadata.database_id) ||
+        record.idempotency_key !== metadata.idempotency_key ||
         payment.user_uid !== record.recipient_uid ||
-        Number(payment.amount) !== Number(record.amount) ||
-        payment.memo !== record.memo ||
-        payment.direction !== "app_to_user" ||
-        payment.network !== "Pi Testnet" ||
-        payment.status?.cancelled === true ||
-        payment.status?.user_cancelled === true
+        Number(payment.amount).toFixed(7) !==
+          Number(record.amount).toFixed(7) ||
+        (payment.memo !== undefined &&
+          payment.memo !== record.memo)
       ) {
-        
         results.push({
           payment_id: paymentId,
           status: "payment_data_mismatch"
         });
         continue;
       }
-
       if (
-        metadata.idempotency_key &&
-        metadata.idempotency_key !== record.idempotency_key
+        payment.direction !== "app_to_user" ||
+        payment.network !== "Pi Testnet" ||
+        payment.status?.cancelled !== false ||
+        payment.status?.user_cancelled !== false ||
+        payment.status?.developer_completed !== false
       ) {
         results.push({
           payment_id: paymentId,
-          status: "idempotency_mismatch"
+          status: "payment_direction_network_or_status_mismatch"
         });
         continue;
       }
-
-      if (
-        metadata.database_id &&
-        String(record.id) !== String(metadata.database_id)
-      ) {
-        results.push({
-          payment_id: paymentId,
-          status: "database_id_mismatch"
-        });
-        continue;
-      }
-
-      if (!txid || !verified) {
-        results.push({
-          payment_id: paymentId,
-          status: "awaiting_verified_transaction"
-        });
-        continue;
-      }
+      let txid = payment.transaction?.txid || null;
 
       if (
         record.transaction_id &&
+        txid &&
         record.transaction_id !== txid
       ) {
         results.push({
@@ -195,29 +170,41 @@ module.exports = async (req, res) => {
         continue;
       }
 
-      const completeResponse = await fetch(
-        `${baseUrl}/payments/${encodeURIComponent(paymentId)}/complete`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Key ${process.env.PI_API_KEY}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ txid })
-        }
-      );
+      if (!txid) {
+        txid = await pi.submitPayment(paymentId);
 
-      if (!completeResponse.ok) {
+        if (!txid || typeof txid !== "string") {
+          results.push({
+            payment_id: paymentId,
+            status: "submission_failed"
+          });
+          continue;
+        }
+      } else if (payment.transaction?.verified !== true) {
         results.push({
           payment_id: paymentId,
-          status: "completion_failed"
+          status: "transaction_not_verified"
         });
         continue;
       }
 
-      const completed = await completeResponse.json();
+      await sql`
+        UPDATE a2u_transactions
+        SET payment_id = ${paymentId},
+            transaction_id = ${txid},
+            status = 'submitted',
+            updated_at = NOW()
+        WHERE id = ${record.id}
+          AND status != 'completed'
+      `;
+
+      const completed = await pi.completePayment(
+        paymentId,
+        txid
+      );
 
       if (
+        !completed ||
         completed.identifier !== paymentId ||
         completed.status?.developer_completed !== true ||
         completed.status?.transaction_verified !== true ||
@@ -256,7 +243,7 @@ module.exports = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       success: false,
-      error: "Recovery processing failed"
+      error: "Recovery processing failed. Check the database before retrying."
     });
   }
 };
