@@ -1,9 +1,13 @@
+
 const { neon } = require("@neondatabase/serverless");
 const crypto = require("crypto");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      success: false,
+      error: "Method not allowed"
+    });
   }
 
   const adminToken = process.env.A2U_ADMIN_TOKEN;
@@ -18,11 +22,15 @@ module.exports = async (req, res) => {
       Buffer.from(expectedToken)
     )
   ) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({
+      success: false,
+      error: "Unauthorized"
+    });
   }
 
   if (!process.env.PI_API_KEY || !process.env.DATABASE_URL) {
     return res.status(500).json({
+      success: false,
       error: "Server configuration missing"
     });
   }
@@ -44,6 +52,7 @@ module.exports = async (req, res) => {
 
     if (!response.ok) {
       return res.status(502).json({
+        success: false,
         error: "Could not retrieve incomplete Pi payments"
       });
     }
@@ -54,20 +63,51 @@ module.exports = async (req, res) => {
 
     for (const payment of payments) {
       const paymentId = payment.identifier;
+      const metadata = payment.metadata || {};
       const txid = payment.transaction?.txid;
       const verified = payment.transaction?.verified === true;
 
       if (!paymentId) {
-        results.push({ status: "missing_payment_id" });
+        results.push({
+          status: "missing_payment_id"
+        });
         continue;
       }
 
-      const rows = await sql`
-        SELECT id, status, transaction_id
+      let rows = await sql`
+        SELECT id, recipient_uid, amount, memo,
+               status, transaction_id, payment_id,
+               idempotency_key
         FROM a2u_transactions
         WHERE payment_id = ${paymentId}
         LIMIT 1
       `;
+
+      if (rows.length === 0 && metadata.idempotency_key) {
+        rows = await sql`
+          SELECT id, recipient_uid, amount, memo,
+                 status, transaction_id, payment_id,
+                 idempotency_key
+          FROM a2u_transactions
+          WHERE idempotency_key = ${metadata.idempotency_key}
+          LIMIT 1
+        `;
+      }
+
+      if (rows.length === 0 && metadata.database_id) {
+        const databaseId = Number(metadata.database_id);
+
+        if (Number.isSafeInteger(databaseId) && databaseId > 0) {
+          rows = await sql`
+            SELECT id, recipient_uid, amount, memo,
+                   status, transaction_id, payment_id,
+                   idempotency_key
+            FROM a2u_transactions
+            WHERE id = ${databaseId}
+            LIMIT 1
+          `;
+        }
+      }
 
       if (rows.length === 0) {
         results.push({
@@ -87,6 +127,56 @@ module.exports = async (req, res) => {
         continue;
       }
 
+      if (
+        record.payment_id &&
+        record.payment_id !== paymentId
+      ) {
+        results.push({
+          payment_id: paymentId,
+          status: "payment_id_mismatch"
+        });
+        continue;
+      }
+if (
+  payment.user_uid !== record.recipient_uid ||
+  Number(payment.amount) !== Number(record.amount) ||
+  payment.memo !== record.memo ||
+  payment.direction !== "app_to_user" ||
+  payment.network !== "Pi Testnet" ||
+  payment.status?.cancelled === true ||
+  payment.status?.user_cancelled === true
+) {
+      direction !== "app_to_user"
+      ) {
+        results.push({
+          payment_id: paymentId,
+          status: "payment_data_mismatch"
+        });
+        continue;
+      }
+
+      if (
+        metadata.idempotency_key &&
+        metadata.idempotency_key !== record.idempotency_key
+      ) {
+        results.push({
+          payment_id: paymentId,
+          status: "idempotency_mismatch"
+        });
+        continue;
+      }
+
+      if (
+        metadata.database_id &&
+        String(record.id) !== String(metadata.database_id)
+      ) {
+        results.push({
+          payment_id: paymentId,
+          status: "database_id_mismatch"
+        });
+        continue;
+      }
+
       if (!txid || !verified) {
         results.push({
           payment_id: paymentId,
@@ -102,6 +192,14 @@ module.exports = async (req, res) => {
         results.push({
           payment_id: paymentId,
           status: "transaction_id_mismatch"
+        });
+        continue;
+      }
+
+      if (payment.status?.cancelled === true) {
+        results.push({
+          payment_id: paymentId,
+          status: "payment_cancelled"
         });
         continue;
       }
@@ -126,12 +224,30 @@ module.exports = async (req, res) => {
         continue;
       }
 
+      const completed = await completeResponse.json();
+
+      if (
+        completed.identifier !== paymentId ||
+        completed.status?.developer_completed !== true ||
+        completed.status?.transaction_verified !== true ||
+        completed.transaction?.txid !== txid ||
+        completed.transaction?.verified !== true
+      ) {
+        results.push({
+          payment_id: paymentId,
+          status: "completion_not_verified"
+        });
+        continue;
+      }
+
       await sql`
         UPDATE a2u_transactions
-        SET transaction_id = ${txid},
+        SET payment_id = ${paymentId},
+            transaction_id = ${txid},
             status = 'completed',
             updated_at = NOW()
         WHERE id = ${record.id}
+          AND status != 'completed'
       `;
 
       results.push({
@@ -148,6 +264,7 @@ module.exports = async (req, res) => {
 
   } catch (error) {
     return res.status(500).json({
+      success: false,
       error: "Recovery processing failed"
     });
   }
