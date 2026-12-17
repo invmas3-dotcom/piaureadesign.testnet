@@ -86,10 +86,10 @@ module.exports = async (req, res) => {
       RETURNING id
     `;
 
-    if (inserted.length === 0) {
+        if (inserted.length === 0) {
       return res.status(409).json({
         success: false,
-        error: "This request was already recorded. Do not retry it."
+        error: "This idempotency key was already used. Do not retry."
       });
     }
 
