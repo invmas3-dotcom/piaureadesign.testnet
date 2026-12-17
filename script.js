@@ -905,8 +905,8 @@ function (payment) {
   incompletePiPayment = payment;
 }
 );
-  
-
+  currentPiWalletAddress =
+  authResult.user?.wallet_address || null;
       const response = await fetch("/api/auth/verify", {
   method: "POST",
   headers: {
