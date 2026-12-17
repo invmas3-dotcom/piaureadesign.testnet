@@ -127,14 +127,27 @@ module.exports = async (req, res) => {
       WHERE id = ${recordId}
     `;
 
-    const completed = await pi.completePayment(paymentId, txid);
+const completed = await pi.completePayment(paymentId, txid);
 
-    await sql`
-      UPDATE a2u_transactions
-      SET status = 'completed',
-          updated_at = NOW()
-      WHERE id = ${recordId}
-    `;
+if (
+  !completed ||
+  !completed.status ||
+  completed.status.developer_completed !== true ||
+  completed.status.transaction_verified !== true ||
+  !completed.transaction ||
+  completed.transaction.txid !== txid ||
+  completed.transaction.verified !== true
+) {
+  throw new Error("Pi payment verification incomplete");
+}
+
+await sql`
+  UPDATE a2u_transactions
+  SET status = 'completed',
+      updated_at = NOW()
+  WHERE id = ${recordId}
+`;
+
 
     return res.status(200).json({
       success: true,
