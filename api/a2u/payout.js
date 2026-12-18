@@ -115,7 +115,7 @@ module.exports = async (req, res) => {
       },
       uid: recipientUid
     });
-
+console.log("A2U STEP: createPayment returned");
     if (!paymentId || typeof paymentId !== "string") {
       throw new Error("Pi payment ID was not returned");
     }
