@@ -105,6 +105,7 @@ module.exports = async (req, res) => {
     reservationCreated = true;
 
     // 5. Create the App-to-User payment
+    console.log("A2U STEP: Starting createPayment");
     paymentId = await pi.createPayment({
       amount,
       memo,
