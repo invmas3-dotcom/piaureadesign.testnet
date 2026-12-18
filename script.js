@@ -983,9 +983,8 @@ if (!response.ok || !result.success) {
       loginModal.classList.remove("active");
 
       currentPiUsername = result.username;
-      currentPiAccessToken = authResult.accessToken;
-      currentPiWalletAddress =
-  authResult.user?.wallet_address || null;
+currentPiAccessToken = authResult.accessToken;
+currentPiWalletAddress = null;
       if (incompletePiPayment) {
   try {
     const recoveryResponse = await fetch("/api/payments/recover", {
