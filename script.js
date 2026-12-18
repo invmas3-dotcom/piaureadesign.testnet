@@ -955,45 +955,30 @@ if (loginModal && $("#loginBtn")) {
 
       loginBtn.disabled = true;
 
-      const authResult = await window.Pi.authenticate(
-  ["username", "payments", "wallet_address"],
-        
-function (payment) {
-  console.warn("Incomplete payment found:", payment.identifier);
-  incompletePiPayment = payment;
-}
+const authResult = await window.Pi.authenticate(
+  ["username", "payments"],
+  function (payment) {
+    console.warn("Incomplete payment found:", payment.identifier);
+    incompletePiPayment = payment;
+  }
 );
-  currentPiWalletAddress =
-  authResult.user?.wallet_address || null;
-      const response = await fetch("/api/auth/verify", {
+
+currentPiAccessToken = authResult.accessToken;
+currentPiWalletAddress = null;
+
+const response = await fetch("/api/auth/verify", {
   method: "POST",
   headers: {
     "Authorization": `Bearer ${authResult.accessToken}`
   }
 });
 
-const a2uResponse = await fetch("/api/a2u/request", {
-  method: "POST",
-  headers: {
-    "Authorization": `Bearer ${authResult.accessToken}`,
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({})
-});
+const result = await response.json();
 
-const a2uResult = await a2uResponse.json();
-
-if (!a2uResponse.ok || !a2uResult.success) {
-  throw new Error("A2U identity verification failed.");
+if (!response.ok || !result.success) {
+  currentPiAccessToken = "";
+  throw new Error("Pi account verification failed.");
 }
-
-console.log("A2U identity verified:", a2uResult.verified);
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error("Pi account verification failed.");
-      }
 
       loginModal.classList.remove("active");
 
