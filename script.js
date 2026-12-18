@@ -914,6 +914,23 @@ function (payment) {
   }
 });
 
+const a2uResponse = await fetch("/api/a2u/request", {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${authResult.accessToken}`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({})
+});
+
+const a2uResult = await a2uResponse.json();
+
+if (!a2uResponse.ok || !a2uResult.success) {
+  throw new Error("A2U identity verification failed.");
+}
+
+console.log("A2U identity verified:", a2uResult.verified);
+
       const result = await response.json();
 
       if (!response.ok || !result.success) {
