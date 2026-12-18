@@ -204,13 +204,31 @@ module.exports = async (req, res) => {
       );
 
       if (
-        !completed ||
-        completed.identifier !== paymentId ||
-        completed.status?.developer_completed !== true ||
-        completed.status?.transaction_verified !== true ||
-        completed.transaction?.txid !== txid ||
-        completed.transaction?.verified !== true
-      ) {
+  !completed ||
+  completed.identifier !== paymentId ||
+  completed.user_uid !== record.recipient_uid ||
+  Number(completed.amount).toFixed(7) !==
+    Number(record.amount).toFixed(7) ||
+  completed.memo !== record.memo ||
+  completed.direction !== "app_to_user" ||
+  completed.network !== "Pi Testnet" ||
+  completed.status?.developer_completed !== true ||
+  completed.status?.transaction_verified !== true ||
+  completed.status?.cancelled !== false ||
+  completed.status?.user_cancelled !== false ||
+  completed.transaction?.txid !== txid ||
+  completed.transaction?.verified !== true ||
+  completed.metadata?.idempotency_key !==
+    record.idempotency_key ||
+  String(completed.metadata?.database_id) !==
+    String(record.id)
+) {
+  results.push({
+    payment_id: paymentId,
+    status: "completion_not_verified"
+  });
+  continue;
+}
         results.push({
           payment_id: paymentId,
           status: "completion_not_verified"
