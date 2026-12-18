@@ -590,6 +590,64 @@ const languageSelect = $("#language");
 let currentPiUsername = "";
 let currentPiAccessToken = "";
 let currentPiWalletAddress = null;
+
+let a2uPayoutInProgress = false;
+
+const a2uPayoutBtn = document.getElementById("a2uPayoutBtn");
+
+if (a2uPayoutBtn) {
+  a2uPayoutBtn.addEventListener("click", async () => {
+    if (a2uPayoutInProgress) return;
+
+    if (!currentPiAccessToken) {
+      alert("يرجى تسجيل الدخول بحساب Pi أولاً.");
+      return;
+    }
+
+    const confirmed = confirm(
+      "هل تريد استلام مكافأة 0.1 Pi من محفظة التطبيق على Testnet؟"
+    );
+
+    if (!confirmed) return;
+
+    a2uPayoutInProgress = true;
+    a2uPayoutBtn.disabled = true;
+
+    const originalText = a2uPayoutBtn.textContent;
+    a2uPayoutBtn.textContent = "جارٍ معالجة الطلب...";
+
+    try {
+      const response = await fetch("/api/a2u/payout", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${currentPiAccessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "تعذر إتمام عملية المكافأة."
+        );
+      }
+
+      alert("تم إرسال مكافأة 0.1 Pi بنجاح.");
+
+    } catch (error) {
+      console.error("A2U payout error:", error);
+      alert(error.message);
+
+    } finally {
+      a2uPayoutInProgress = false;
+      a2uPayoutBtn.disabled = false;
+      a2uPayoutBtn.textContent = originalText;
+    }
+  });
+}
+
 function applyLanguage(lang) {
   if (!translations[lang]) {
     lang = "en";
