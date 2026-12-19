@@ -188,7 +188,7 @@ console.log("A2U STEP: createPayment returned");
 
   } catch (error) {
     console.error("A2U payout error:", error);
-
+console.error("A2U ERROR DETAILS:", error?.message);
     let confirmedCancelled = false;
 
     // Release reservation only when Pi confirms cancellation
