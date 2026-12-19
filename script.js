@@ -936,95 +936,121 @@ if (menuToggle && navigation) {
   });
 }
 
+
 // =====================================
-// 7. Login modal
+// 7. Login and automatic Pi session
 // =====================================
 
 const loginModal = $("#loginModal");
+const loginBtn = $("#loginBtn");
 
-
-if (loginModal && $("#loginBtn")) {
-  $("#loginBtn").addEventListener("click", async () => {
-    const loginBtn = $("#loginBtn");
-
-    try {
-      if (!window.Pi) {
-        alert("Please open PI Aurea Design in Pi Browser.");
-        return;
-      }
-
-      loginBtn.disabled = true;
-
-const authResult = await window.Pi.authenticate(
-  ["username", "payments", "wallet_address"],
-  function (payment) {
-    console.warn("Incomplete payment found:", payment.identifier);
-    incompletePiPayment = payment;
+async function authenticatePiUser(showMessages = false) {
+  if (!window.Pi || !loginBtn) {
+    if (showMessages) {
+      alert("Please open PI Aurea Design in Pi Browser.");
+    }
+    return;
   }
-);
 
-currentPiAccessToken = authResult.accessToken;
-currentPiWalletAddress = null;
+  if (loginBtn.disabled) return;
 
-const response = await fetch("/api/auth/verify", {
-  method: "POST",
-  headers: {
-    "Authorization": `Bearer ${authResult.accessToken}`
-  }
-});
+  loginBtn.disabled = true;
 
-const result = await response.json();
-
-if (!response.ok || !result.success) {
-  currentPiAccessToken = "";
-  throw new Error("Pi account verification failed.");
-}
-
-      loginModal.classList.remove("active");
-
-      currentPiUsername = result.username;
-currentPiAccessToken = authResult.accessToken;
-currentPiWalletAddress = null;
-      if (incompletePiPayment) {
   try {
-    const recoveryResponse = await fetch("/api/payments/recover", {
+    const authResult = await window.Pi.authenticate(
+      ["username", "payments", "wallet_address"],
+      function (payment) {
+        console.warn("Incomplete payment found:", payment.identifier);
+        incompletePiPayment = payment;
+      }
+    );
+
+    if (!authResult || !authResult.accessToken) {
+      throw new Error("Pi authentication failed.");
+    }
+
+    const response = await fetch("/api/auth/verify", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${currentPiAccessToken}`
-      },
-      body: JSON.stringify({
-        paymentId: incompletePiPayment.identifier,
-        txid: incompletePiPayment.transaction?.txid
-      })
+        "Authorization": `Bearer ${authResult.accessToken}`
+      }
     });
 
-    const recoveryResult = await recoveryResponse.json();
+    const result = await response.json();
 
-    if (!recoveryResponse.ok || !recoveryResult.success) {
-      throw new Error(
-        recoveryResult.error || "Payment recovery failed."
-      );
+    if (!response.ok || !result.success) {
+      throw new Error("Pi account verification failed.");
     }
 
-    console.log("Incomplete payment recovered:", recoveryResult);
-    incompletePiPayment = null;
+    currentPiUsername = result.username;
+    currentPiAccessToken = authResult.accessToken;
+    currentPiWalletAddress = null;
+
+    if (loginModal) {
+      loginModal.classList.remove("active");
+    }
+
+    $("#loginBtnText").textContent = currentPiUsername;
+
+    if (incompletePiPayment) {
+      try {
+        const recoveryResponse = await fetch("/api/payments/recover", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${currentPiAccessToken}`
+          },
+          body: JSON.stringify({
+            paymentId: incompletePiPayment.identifier,
+            txid: incompletePiPayment.transaction?.txid
+          })
+        });
+
+        const recoveryResult = await recoveryResponse.json();
+
+        if (!recoveryResponse.ok || !recoveryResult.success) {
+          throw new Error(
+            recoveryResult.error || "Payment recovery failed."
+          );
+        }
+
+        console.log("Incomplete payment recovered:", recoveryResult);
+        incompletePiPayment = null;
+
+      } catch (error) {
+        console.error("Payment recovery error:", error);
+      }
+    }
+
+    if (showMessages) {
+      alert("Welcome, " + currentPiUsername + "!");
+    }
 
   } catch (error) {
-    console.error("Payment recovery error:", error);
+    currentPiAccessToken = "";
+    currentPiUsername = "";
+
+    console.error("Pi Login Error:", error);
+
+    if (showMessages) {
+      alert(error.message || "Pi login failed.");
+    }
+
+  } finally {
+    loginBtn.disabled = false;
   }
 }
-$("#loginBtnText").textContent = currentPiUsername;
-alert("Welcome, " + currentPiUsername + "!");
 
-    } catch (error) {
-      console.error("Pi Login Error:", error);
-      alert(error.message || "Pi login failed.");
-    } finally {
-      loginBtn.disabled = false;
-    }
+if (loginBtn) {
+  loginBtn.addEventListener("click", () => {
+    authenticatePiUser(true);
   });
 }
+// Automatic Pi authentication on app opening
+authenticatePiUser(false);
+// Automatic Pi authentication on app opening
+authenticatePiUser(false);
+
 
 
 const testPiPaymentBtn = document.getElementById("testPiPaymentBtn");
