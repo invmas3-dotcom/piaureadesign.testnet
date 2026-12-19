@@ -37,10 +37,10 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const pi = new PiNetwork({
-      apiKey: process.env.PI_API_KEY,
-      walletPrivateSeed: process.env.PI_WALLET_PRIVATE_SEED
-    });
+    const pi = new PiNetwork(
+  process.env.PI_API_KEY,
+  process.env.PI_WALLET_PRIVATE_SEED
+);
 
     const payments = await pi.getIncompleteServerPayments();
 
