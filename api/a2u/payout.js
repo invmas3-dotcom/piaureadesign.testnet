@@ -187,7 +187,11 @@ console.log("A2U STEP: createPayment returned");
     });
 
   } catch (error) {
-    console.error("A2U payout error:", error);
+   console.error("A2U payout error:", {
+  message: error?.message,
+  status: error?.response?.status,
+  responseData: error?.response?.data
+});
 console.error("A2U ERROR DETAILS:", error?.message);
     let confirmedCancelled = false;
 
