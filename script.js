@@ -977,7 +977,11 @@ async function authenticatePiUser(showMessages = false) {
     });
 
     const result = await response.json();
-
+console.log("PI AUTH CHECK:", {
+  success: result.success,
+  username: result.username,
+  walletAddressAvailable: Boolean(result.wallet_address)
+});
     if (!response.ok || !result.success) {
       throw new Error("Pi account verification failed.");
     }
