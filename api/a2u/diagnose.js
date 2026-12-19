@@ -44,12 +44,29 @@ module.exports = async (req, res) => {
 
     const payments = await pi.getIncompleteServerPayments();
 
-    if (!Array.isArray(payments)) {
-      return res.status(500).json({
-        success: false,
-        error: "Unexpected Pi response"
-      });
-    }
+console.log(
+  "A2U diagnostic response type:",
+  typeof payments
+);
+
+console.log(
+  "A2U diagnostic response keys:",
+  payments && typeof payments === "object"
+    ? Object.keys(payments)
+    : []
+);
+
+if (!Array.isArray(payments)) {
+  return res.status(500).json({
+    success: false,
+    error: "Unexpected Pi response",
+    responseType: typeof payments,
+    responseKeys:
+      payments && typeof payments === "object"
+        ? Object.keys(payments)
+        : []
+  });
+}
 
     const results = payments.map(payment => ({
       payment_id: payment.identifier || null,
