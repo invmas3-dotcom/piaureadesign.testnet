@@ -223,12 +223,7 @@ module.exports = async (req, res) => {
   String(completed.metadata?.database_id) !==
     String(record.id)
 ) {
-  results.push({
-    payment_id: paymentId,
-    status: "completion_not_verified"
-  });
-  continue;
-}
+  
         results.push({
           payment_id: paymentId,
           status: "completion_not_verified"
