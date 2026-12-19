@@ -42,29 +42,14 @@ module.exports = async (req, res) => {
   process.env.PI_WALLET_PRIVATE_SEED
 );
 
-    const payments = await pi.getIncompleteServerPayments();
+    const response = await pi.getIncompleteServerPayments();
 
-console.log(
-  "A2U diagnostic response type:",
-  typeof payments
-);
-
-console.log(
-  "A2U diagnostic response keys:",
-  payments && typeof payments === "object"
-    ? Object.keys(payments)
-    : []
-);
+const payments = response?.incomplete_server_payments;
 
 if (!Array.isArray(payments)) {
   return res.status(500).json({
     success: false,
-    error: "Unexpected Pi response",
-    responseType: typeof payments,
-    responseKeys:
-      payments && typeof payments === "object"
-        ? Object.keys(payments)
-        : []
+    error: "Unexpected Pi response structure"
   });
 }
 
