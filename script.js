@@ -964,7 +964,10 @@ async function authenticatePiUser(showMessages = false) {
         incompletePiPayment = payment;
       }
     );
-
+alert(
+  "Wallet Address Available: " +
+  Boolean(authResult.user?.wallet_address)
+);
     if (!authResult || !authResult.accessToken) {
       throw new Error("Pi authentication failed.");
     }
