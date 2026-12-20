@@ -192,7 +192,12 @@ console.log("A2U STEP: createPayment returned");
   status: error?.response?.status,
   responseData: error?.response?.data
 });
-console.error("A2U ERROR DETAILS:", error?.message);
+console.error("A2U ERROR FULL:", JSON.stringify({
+  message: error?.message,
+  status: error?.response?.status,
+  data: error?.response?.data,
+  stack: String(error?.stack || "").slice(0, 600)
+}));
     let confirmedCancelled = false;
 
     // Release reservation only when Pi confirms cancellation
